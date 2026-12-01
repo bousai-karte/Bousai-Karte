@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>このサービスについて</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2330;--sub:#5b6474;--line:#e2e6ec;--accent:#1f5fbf}
+@media (prefers-color-scheme: dark){:root{--bg:#12151b;--card:#1b2029;--ink:#e7eaf0;--sub:#9aa3b2;--line:#2c333f;--accent:#6aa3ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.8}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 4px}
+nav.toc{display:flex;flex-wrap:wrap;gap:4px 16px;margin:12px 0 20px;font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:16px;scroll-margin-top:12px}
+h2{font-size:17px;margin:0 0 8px}
+h3{font-size:14px;margin:14px 0 4px}
+p,li{font-size:14px}
+ol,ul{padding-left:22px}
+a{color:var(--accent)}
+.sub{color:var(--sub);font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:600}
+button{padding:8px 14px;border-radius:8px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p><a href="index.html">← 診断ページにもどる</a></p>
+  <h1>このサービスについて</h1>
+  <p class="sub"><span data-cfg="siteName"></span>　運営者：<span data-cfg="operator.name"></span>　お問い合わせ：<span data-cfg="operator.contact"></span></p>
+  <nav class="toc">
+    <a href="#terms">利用規約</a><a href="#disclaimer">免責事項</a><a href="#privacy">プライバシーポリシー</a><a href="#ads">広告について</a><a href="#sources">出典・データについて</a>
+  </nav>
+
+  <section id="terms">
+    <h2>利用規約</h2>
+    <ol>
+      <li>本サービスは、入力された場所について公開されている防災関連データを集めて表示し、備えの目安を示すものです。利用は無料です。</li>
+      <li>利用者は、本サービスを利用した時点で、本規約・免責事項・プライバシーポリシーに同意したものとみなします。</li>
+      <li>次の行為を禁止します：法令や公序良俗に反する行為、本サービスやデータ提供元のサーバーに過度な負荷をかける行為（自動プログラムによる大量アクセスを含む）、本サービスの結果を国や自治体などの公的機関が作成したものであるかのように示す行為、その他運営者が不適切と判断する行為。</li>
+      <li>運営者は、利用者に予告なく本サービスの内容を変更し、または提供を中断・終了することがあります。</li>
+      <li>運営者は、必要に応じて本規約を変更できます。変更後の規約は本ページに掲載した時点から効力を持ちます。</li>
+      <li>本規約は日本法に準拠します。</li>
+    </ol>
+    <p class="sub">制定日：<span data-cfg="policyDate"></span></p>
+  </section>
+
+  <section id="disclaimer">
+    <h2>免責事項</h2>
+    <ol>
+      <li>本サービスの結果は、公開データの地図の色を地点ごとに読み取るなどの<b>加工をして作成した目安</b>です。区域の境目付近では結果がずれることがあり、データには誤差・未整備の地域・更新の遅れがあります。</li>
+      <li>本サービスは国や自治体が作成したものではなく、<b>水防法に基づく市町村のハザードマップではありません</b>。不動産取引の重要事項説明には使えません。正式な情報は、お住まいの市区町村のハザードマップで確認してください。</li>
+      <li>ハザードマップで色が付いていない場所は「安全」という意味ではありません。想定より大きな災害が起こることもあります。</li>
+      <li>避難場所のデータは市区町村が登録したもので、最新でない場合や未掲載の場合があります。避難場所は災害の種類ごとに指定されています。災害時は、市区町村・気象庁などが出す最新の情報と指示に従ってください。</li>
+      <li>備えチェックシートの数量は、公的機関が示す目安をもとにした一般的な計算です。ご家庭の事情に合わせて調整してください。</li>
+      <li>データ提供元のサービスの変更・停止により、一部の結果が表示されないことがあります。</li>
+      <li>運営者は、本サービスの利用によって生じた損害について、運営者の故意または重大な過失による場合を除き、責任を負いません。</li>
+    </ol>
+  </section>
+
+  <section id="privacy">
+    <h2>プライバシーポリシー</h2>
+    <h3>入力された情報の扱い</h3>
+    <ul>
+      <li><b>住所や家族構成を、運営者のサーバーに送信・保存することはありません。</b>本サービスは利用者のブラウザ内だけで動作します。</li>
+      <li>入力された住所は、緯度経度に変換するため、東京大学空間情報科学研究センターの「CSISシンプルジオコーディング実験」に送信されます。同サービスは、IPアドレス・アクセス日時・件数などを記録することがあります（<a href="https://geocode.csis.u-tokyo.ac.jp/home/simple-geocoding/simple-geocoding-tems-of-use/" target="_blank" rel="noopener">参加規約</a>）。</li>
+      <li>調べた地点の緯度経度は、地図やデータを取得するため、国土地理院、ハザードマップポータルサイト、防災科学技術研究所（J-SHIS）、産業技術総合研究所の各サーバーに送信されます。各サーバーには、通常のWebアクセスと同様にIPアドレスなどが記録されることがあります。</li>
+      <li>カルテのPDF・画像は、お使いの端末の中だけで作成します（作成のために、表示用の部品と地図の画像を読み込みます）。</li>
+      <li>最後に調べた場所、家族構成、備えチェックシートのチェック状態は、ページを開き直しても結果を表示できるよう、<b>お使いのブラウザの中（localStorage）にだけ</b>保存されます。下のボタンでいつでも削除できます。</li>
+    </ul>
+    <p><button type="button" id="clearData">このブラウザに保存された入力内容を削除する</button> <span id="clearMsg" class="sub"></span></p>
+    <h3>広告（アフィリエイト）リンク</h3>
+    <p>購入候補のリンクをクリックすると、リンク先（Amazon・楽天市場）のサイトで、紹介元を識別するためのCookie等が使われます。その扱いは各社のプライバシーポリシーに従います。</p>
+    <h3>アクセス解析</h3>
+    <p>現在、アクセス解析ツールは使用していません。導入する場合は、本ページでお知らせします。</p>
+  </section>
+
+  <section id="ads">
+    <h2>広告について</h2>
+    <p>「わが家の備えチェックシート」にある「<b>PR</b> 🛒 購入候補を見る」のリンクは、アフィリエイト広告です。リンク先で商品が購入されると、運営者に紹介料が支払われることがあります。利用者が支払う金額は変わりません。</p>
+    <p>リンク先は各通販サイトの検索結果ページで、運営者が特定の商品を推薦・保証するものではありません。購入の際は、商品の内容・期限・数量をご自身で確認してください。準備済みにチェックした項目には、リンクを表示しません。</p>
+    <p>当サイトは、Amazon.co.jpを宣伝しリンクすることによってサイトが紹介料を獲得できる手段を提供することを目的に設定されたアフィリエイトプログラムである、Amazonアソシエイト・プログラムの参加者です。</p>
+    <p>当サイトは、楽天アフィリエイトに参加しています。</p>
+  </section>
+
+  <section id="sources">
+    <h2>出典・データについて</h2>
+    <p>本サービスは、以下のデータを加工して作成しています。各データの作成者が本サービスの内容を保証するものではありません。</p>
+    <table>
+      <tr><th style="width:32%">データ</th><th>提供元・出典</th></tr>
+      <tr><td>洪水・高潮・津波の浸水想定、浸水継続時間、家屋倒壊等氾濫想定区域、土砂災害警戒区域</td>
+        <td>「<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイト</a>」（国土交通省・国土地理院）を加工して作成。元データの作成者：国土交通省各地方整備局等、都道府県。土砂災害警戒区域は「国土数値情報（土砂災害警戒区域データ）」（国土交通省）をもとに国土地理院が加工したもの。</td></tr>
+      <tr><td>背景地図、標高、指定緊急避難場所</td>
+        <td>出典：<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>、国土地理院 標高API、国土地理院「<a href="https://www.gsi.go.jp/bousaichiri/hinanbasho.html" target="_blank" rel="noopener">指定緊急避難場所データ</a>」（市区町村が登録）。避難場所データは加工して表示しています。</td></tr>
+      <tr><td>地震の起こりやすさ（確率論的地震動予測地図）、地面の揺れやすさ・土地のなりたち（表層地盤・微地形区分）</td>
+        <td>出典：<a href="https://www.j-shis.bosai.go.jp/" target="_blank" rel="noopener">J-SHIS 地震ハザードステーション</a>（国立研究開発法人防災科学技術研究所）。確率論的地震動予測地図（2024年版・平均ケース・全地震）、表層地盤データ（V3）を利用。微地形区分：若松加寿江・松岡昌志「全国統一基準による地形・地盤分類250mメッシュマップの構築とその利用」（日本地震工学会誌 第18号, 2013）。</td></tr>
+      <tr><td>地下の地層</td>
+        <td>出典：<a href="https://gbank.gsj.jp/seamless/" target="_blank" rel="noopener">産総研地質調査総合センター，20万分の1日本シームレス地質図V2</a>（©産総研地質調査総合センター）を加工して作成。</td></tr>
+      <tr><td>住所から緯度経度への変換</td>
+        <td><a href="https://geocode.csis.u-tokyo.ac.jp/" target="_blank" rel="noopener">CSISシンプルジオコーディング実験を利用</a>（東京大学空間情報科学研究センター）。</td></tr>
+      <tr><td>備えチェックシートの数量の目安</td>
+        <td>内閣府・農林水産省「家庭備蓄」の目安、環境省「災害時におけるペットの救護対策ガイドライン」、消防庁（住宅用火災警報器・感震ブレーカー）など。</td></tr>
+      <tr><td>使用しているライブラリ</td>
+        <td><a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet</a>（BSD-2-Clause License）、<a href="https://html2canvas.hertzen.com/" target="_blank" rel="noopener">html2canvas</a>（MIT License）、<a href="https://github.com/parallax/jsPDF" target="_blank" rel="noopener">jsPDF</a>（MIT License）</td></tr>
+    </table>
+  </section>
+</div>
+<script src="config.js"></script>
+<script>
+const C = window.APP_CONFIG || {};
+const get = path => path.split(".").reduce((o, k) => (o || {})[k], C) || "";
+document.querySelectorAll("[data-cfg]").forEach(el => el.textContent = get(el.dataset.cfg));
+// お問い合わせ先がURL（Googleフォームなど）のときは、アドレスを見せずに「お問い合わせフォーム」のリンクにする
+{
+  const c = get("operator.contact"), el = document.querySelector('[data-cfg="operator.contact"]');
+  if (/^https:\/\//.test(c)){
+    el.textContent = "";
+    const a = document.createElement("a");
+    a.href = c; a.target = "_blank"; a.rel = "noopener"; a.textContent = "お問い合わせフォーム";
+    el.appendChild(a);
+  }
+}
+if (C.siteName) document.title = "このサービスについて｜" + C.siteName;
+document.getElementById("clearData").onclick = () => {
+  try { localStorage.removeItem("fam"); localStorage.removeItem("prepChecks"); localStorage.removeItem("lastPt"); document.getElementById("clearMsg").textContent = "削除しました。"; }
+  catch { document.getElementById("clearMsg").textContent = "削除できませんでした（ブラウザの設定を確認してください）。"; }
+};
+</script>
+</body>
+</html>

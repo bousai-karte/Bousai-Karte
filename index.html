@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我が家の防災カルテ</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{
+  --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --sub:#5b6474; --line:#e2e6ec; --accent:#1f5fbf;
+  --lv0:#8a94a6; --lv1:#2e8b57; --lv2:#c99a00; --lv3:#e06c00; --lv4:#c62828;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12151b; --card:#1b2029; --ink:#e7eaf0; --sub:#9aa3b2; --line:#2c333f; --accent:#6aa3ff; }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6}
+/* ---- バナー（ヘッダー） ---- */
+.hero{position:relative;color:#fff;overflow:hidden;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='260' viewBox='0 0 520 260'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.07' stroke-width='1.2'%3E%3Cpath d='M-20 200 C80 150 160 230 260 180 S440 120 540 170'/%3E%3Cpath d='M-20 170 C90 120 170 200 270 150 S440 90 540 140'/%3E%3Cpath d='M-20 140 C100 90 180 170 280 120 S450 60 540 110'/%3E%3Cpath d='M-20 110 C110 60 190 140 290 90 S460 30 540 80'/%3E%3Cpath d='M-20 80 C120 30 200 110 300 60 S470 0 540 50'/%3E%3Cpath d='M-20 230 C70 180 150 260 250 210 S430 150 540 200'/%3E%3C/g%3E%3C/svg%3E") repeat,
+    linear-gradient(135deg,#0b2545 0%,#13315c 45%,#134e5e 100%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;
+  background:repeating-linear-gradient(135deg,#ffc82c 0 14px,#1c1c1c 14px 28px);opacity:.9}
+.hero-in{max-width:1200px;margin:0 auto;padding:28px 16px 30px}
+.brand{display:flex;align-items:center;gap:14px}
+.emblem{width:58px;height:58px;flex:none}
+.eyebrow{margin:0;font-size:13px;letter-spacing:.08em;color:#ffd54a;font-weight:700}
+.hero h1{font-size:clamp(30px,5.2vw,44px);line-height:1.2;margin:2px 0 0;letter-spacing:.04em;font-weight:800}
+.lead{margin:14px 0 0;font-size:15px;max-width:760px;color:#e4ecf7}
+.feat{list-style:none;display:flex;flex-wrap:wrap;gap:8px 10px;margin:14px 0 0;padding:0}
+.feat li{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22)}
+.feat .ck{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#ffd54a;color:#0b2545;font-size:12px;font-weight:900}
+.hero form{display:flex;gap:8px;max-width:760px;margin:18px 0 0;padding:0}
+.hero input[type=text]{flex:1;min-width:0;padding:13px 14px;font-size:16px;border:0;border-radius:10px;background:#fff;color:#1d2330;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+/* ---- ①②③ の流れ ---- */
+.stepno{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:24px;border-radius:50%;background:#ffc82c;color:#0b2545;font-size:13px;font-weight:900;margin-right:8px}
+.steps{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0 0;padding:0;font-size:13px;font-weight:700;color:#cfdbec}
+.steps li{display:inline-flex;align-items:center}
+.steps li + li::before{content:"›";margin:0 10px 0 4px;color:#8fa3bf;font-size:16px}
+.steps .stepno{width:20px;height:20px;font-size:11px;margin-right:6px}
+.steplab{display:flex;align-items:center;margin:16px 0 0;font-size:16px;font-weight:800}
+.hero form{margin-top:8px}
+.nexthint{margin:8px 0 0;font-size:13px;color:#ffd54a}
+/* プライバシーの表示 */
+.privacy{display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.55;border-radius:8px;padding:8px 12px;margin:10px 0 0;max-width:760px}
+.privacy .lock{font-size:16px;line-height:1.2}
+.privacy-sub{font-size:11.5px;opacity:.85}
+.privacy-hero{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff}
+.privacy-hero a{color:#ffd54a}
+.privacy-fam{background:color-mix(in srgb, var(--lv1) 10%, var(--card));border:1px solid color-mix(in srgb, var(--lv1) 40%, transparent);color:var(--ink);max-width:none;margin:6px 0 4px}
+.steph{display:flex;align-items:center;font-size:17px;margin:2px 0 4px}
+.famlead{margin:0 0 4px;font-size:13px;color:var(--sub)}
+.gobar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.gotext{display:flex;align-items:center;font-size:15px;font-weight:700}
+button#go{padding:14px 32px;font-size:17px;font-weight:800;border-radius:10px;background:#ffc82c;color:#0b2545;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+button#go:hover{background:#ffd54a}
+.fam .status{margin:8px 0 0;padding:0}
+.status.warn{font-weight:700;font-size:14px}
+.hero button#reset{padding:13px 16px;font-size:15px;font-weight:700;border-radius:10px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7);white-space:nowrap}
+.hero button#reset:hover{background:rgba(255,255,255,.12)}
+.srcline{margin:12px 0 0;font-size:11.5px;color:#b9c7da}
+@media (max-width:600px){
+  .hero-in{padding:22px 16px 24px}
+  .emblem{width:46px;height:46px}
+  .eyebrow{font-size:11.5px}
+  .lead{font-size:14px}
+  .hero button#reset{padding:13px 12px}
+  .steps .stepno{display:none}
+  .gobar{flex-direction:column;align-items:stretch}
+  button#go{width:100%}
+}
+input[type=text]{flex:1;padding:11px 12px;font-size:16px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button{padding:11px 18px;font-size:15px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+button:disabled{opacity:.5}
+#cands{max-width:1200px;margin:6px auto 0;padding:0 16px;font-size:13px;color:var(--sub)}
+#cands select{max-width:100%;padding:4px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px}
+main{max-width:1200px;margin:14px auto 40px;padding:0 16px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:16px;margin:0 0 10px}
+#map{height:420px;border-radius:10px}
+.loc{font-size:13px;color:var(--sub);margin-top:8px}
+.summary{grid-column:1/-1}
+.overall{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:13px;border:1px solid var(--line)}
+.dot{width:10px;height:10px;border-radius:50%}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sub);font-weight:600;font-size:12px}
+.lv{display:inline-block;min-width:64px;text-align:center;padding:2px 8px;border-radius:6px;color:#fff;font-size:12px;font-weight:700}
+.lv0{background:var(--lv0)}.lv1{background:var(--lv1)}.lv2{background:var(--lv2)}.lv3{background:var(--lv3)}.lv4{background:var(--lv4)}
+.sw{display:inline-block;width:12px;height:12px;border:1px solid #0003;vertical-align:-1px;margin-left:4px;border-radius:2px}
+.src{font-size:11px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub)}
+ul.adv{margin:0;padding-left:20px}
+ul.adv li{margin:4px 0}
+.shel td{font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:0 5px;margin:1px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}
+a{color:var(--accent)}
+.status{max-width:1200px;margin:8px auto 0;padding:0 16px;font-size:13px;color:var(--sub)}
+.hidden{display:none}
+.links a{display:inline-block;margin:2px 10px 2px 0;font-size:13px}
+.fam{max-width:1168px;margin:16px auto 0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;scroll-margin-top:12px}
+@media (max-width:1200px){.fam{margin:16px 16px 0}}
+.famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px 12px;margin-top:10px}
+.famgrid label{display:flex;flex-direction:column;font-size:12px;color:var(--sub)}
+.famgrid input,.famgrid select{margin-top:3px;padding:6px 8px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.famchecks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px;font-size:13px}
+.famchecks input{margin-right:4px}
+/* ---- 保存ボタン ---- */
+.savebtns{display:flex;flex-wrap:wrap;gap:10px}
+.save{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px 18px;border-radius:10px;border:1.5px solid var(--accent);background:transparent;color:var(--accent);min-width:220px}
+.save .sv-t{font-size:16px;font-weight:800}
+.save .sv-s{font-size:12px;opacity:.85}
+.save:disabled{opacity:.5;cursor:wait}
+#btnPdfPc{background:#ffc82c;border-color:#ffc82c;color:#0b2545}
+body.is-sp #btnPdfPc{background:transparent;border-color:var(--accent);color:var(--accent);order:2}
+body.is-sp #btnImgSp{background:#ffc82c;border-color:#ffc82c;color:#0b2545;order:1}
+body.is-sp #btnPdfSp{order:3}
+@media (max-width:600px){.save{min-width:0;width:100%}}
+#saveMsg.warn{color:var(--lv3);font-weight:700}
+/* ---- スマホ用画像のプレビュー ---- */
+.ovl{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.6);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:20px 12px}
+.ovl.hidden{display:none}
+.ovl-panel{background:var(--card);color:var(--ink);border-radius:12px;max-width:900px;width:100%;padding:14px 16px}
+.ovl-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px}
+.ovl-imgs{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:10px}
+.ovl-imgs figure{margin:0;max-width:400px;width:100%}
+.ovl-imgs img{width:100%;border:1px solid var(--line);border-radius:8px;display:block}
+.ovl-imgs figcaption{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-top:6px}
+.ovl-imgs .dl{font-weight:700}
+/* ---- レポート本体（画面には出さず、画像化するときだけ使う） ---- */
+.rpt-stage{position:absolute;left:-30000px;top:0;z-index:-1}
+.rpt-root{--bg:#f3f5f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--line:#dde2ea;--accent:#1f5fbf;
+  background:#fff;color:#1d2330;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6}
+.rpt-pc{width:794px;padding:34px 40px 30px;font-size:12.5px}
+.rpt-sp{width:420px;padding:18px 16px 20px;font-size:15px}
+.rpt-head{background:linear-gradient(135deg,#0b2545,#13315c 45%,#134e5e);color:#fff;border-radius:10px;padding:14px 16px;border-bottom:6px solid #ffc82c}
+.rpt-brand{display:flex;align-items:center;gap:10px}
+.rpt-eyebrow{font-size:11px;color:#ffd54a;font-weight:700;letter-spacing:.04em}
+.rpt-title{font-size:26px;font-weight:800;letter-spacing:.04em;line-height:1.2}
+.rpt-meta{margin-top:8px;font-size:12px;color:#e4ecf7}
+.rpt-sp .rpt-title{font-size:23px}
+/* A4（印刷用）の帯：白地・紺の線と文字・黄色のアクセント線（塗りつぶしを使わずインクを節約） */
+.rpt-head-print{background:#fff;color:#0b2545;border:2px solid #13315c;border-radius:10px;padding:12px 16px 0;overflow:hidden}
+.rpt-accent{height:6px;margin:10px -16px 0;background:#ffc82c}
+.rpt-head-print .rpt-eyebrow{color:#8a6a00}
+.rpt-head-print .rpt-title{color:#0b2545}
+.rpt-head-print .rpt-meta{color:#3a4456;display:flex;flex-wrap:wrap;gap:2px 18px;border-top:1px solid #dde2ea;padding-top:6px;margin-top:8px}
+.rpt-root h2{font-size:17px;font-weight:800;border-left:6px solid #13315c;padding-left:10px;margin:20px 0 8px;line-height:1.35}
+.rpt-sp h2{font-size:19px}
+.rpt-root h3{font-size:13.5px;margin:14px 0 4px;padding-bottom:3px;border-bottom:2px solid var(--line)}
+.rpt-sp h3{font-size:15px}
+.rpt-box{background:#f6f8fb;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.rpt-headline{font-size:15px;margin:0 0 6px}
+.rpt-adv{margin:8px 0 0;padding-left:20px}
+.rpt-adv li{margin:3px 0}
+.rpt-tbl{width:100%;border-collapse:collapse}
+.rpt-tbl th{width:22%;color:var(--sub);font-weight:600;padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
+.rpt-tbl td{padding:6px;border-bottom:1px solid var(--line)}
+.rpt-tbl .src{font-size:10.5px;color:var(--sub)}
+.rhz-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rhz{border:1px solid var(--line);border-left:6px solid var(--lv0);border-radius:8px;padding:8px 10px;background:#fff}
+.rpt-sp .rhz{margin-bottom:8px}
+.rhz-h{display:flex;justify-content:space-between;align-items:flex-start;gap:6px;font-weight:700;font-size:13px;margin-bottom:4px}
+.rpt-sp .rhz-h{font-size:15px}
+.rhz-b{display:flex;gap:8px;align-items:flex-start}
+.rhz-b .fig{flex:none;color:#5b6474;width:64px;height:61px}
+.rsrc{font-size:10px;color:var(--sub);margin-top:4px}
+.rpt-map{width:100%;display:block;border:1px solid var(--line);border-radius:8px}
+.rnote{font-size:11.5px;color:var(--sub);margin:6px 0}
+.rpt-sp .rnote{font-size:13px}
+.rsh{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.rnum{flex:none;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#0a7f3f;color:#fff;font-weight:800;font-size:12.5px;margin-top:1px}
+.rpt-sp .rnum{width:28px;height:28px;font-size:14px}
+.rsh-main{flex:1}
+.rdist{font-weight:700;color:#0a4f28;margin-left:4px}
+.roff{font-size:10.5px;margin-left:6px;padding:0 5px;border:1px solid var(--line);border-radius:4px;color:var(--sub)}
+.rwhy2{font-size:11.5px;font-weight:700}
+.rpt-sp .rwhy2{font-size:13px}
+.raddr{font-size:11px;color:var(--sub)}
+/* PDF・画像化の部品（html2canvas）は inline-flex の中の絵文字を描けないため、レポートでは単純な inline-block にする */
+.rtags .dtag{display:inline-block;white-space:nowrap;font-size:11px;line-height:1.5;padding:1px 7px 1px 4px;margin:3px 3px 0 0}
+.rtags .dtag .emo{display:inline;font-size:13px;margin-right:2px}
+.rpt-sp .rtags .dtag{font-size:12.5px}
+.rpt-sp .rtags .dtag .emo{font-size:15px}
+.rpt-intro{background:#fff8e1;border:1px solid #ffe08a;border-radius:8px;padding:8px 10px;margin:4px 0 6px}
+.rck{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;align-items:start;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rck-box{width:16px;height:16px;border:1.8px solid #333;border-radius:3px;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#0a7f3f}
+.rpt-sp .rck-box{width:19px;height:19px}
+.rck.done{color:#8a94a6}
+.rpri{display:inline-block;font-size:9.5px;font-weight:700;color:#fff;padding:0 5px;border-radius:3px;margin-right:6px;vertical-align:1px}
+.rpri.must{background:#c62828}.rpri.rec{background:#c99a00}
+.rpt-sp .rpri{font-size:11px}
+.rgrp{display:inline-block;font-size:10.5px;color:var(--sub);margin-left:6px}
+.rwhy{font-size:11px;color:var(--sub)}
+.rqty{font-weight:800;white-space:nowrap;text-align:right}
+.rqty-l{font-weight:700;font-size:.92em;color:#0a4f28;margin-top:1px}
+.rpt-memo{margin:12px 0 0;padding:10px 12px;border:2px solid #13315c;border-radius:8px;background:#f3f6fb}
+.rpt-foot{margin-top:18px;padding-top:8px;border-top:1px solid var(--line);font-size:9.5px;color:var(--sub)}
+.rpt-sp .rpt-foot{font-size:10.5px}
+.rpt-foot p{margin:3px 0}
+@media print{.savecard,.ovl{display:none!important}}
+/* 大きな区切りの見出し（災害ごとの結果・備えリスト・避難場所） */
+.card h2.sech{font-size:22px;font-weight:800;line-height:1.35;margin:0 0 12px;padding-left:12px;border-left:6px solid #13315c}
+@media (prefers-color-scheme: dark){.card h2.sech{border-left-color:#6aa3ff}}
+.prephead h2.sech{margin:0}
+@media (max-width:600px){.card h2.sech{font-size:19px}}
+@media print{.card h2.sech{border-left-color:#000}}
+.famfoot{display:flex;justify-content:flex-end;margin-top:8px}
+.warn{color:var(--lv3)}
+.prephead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.prephead h2{margin:0}
+button.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);padding:6px 14px;font-size:13px}
+.pgroup h3{font-size:14px;margin:16px 0 6px;padding-bottom:4px;border-bottom:2px solid var(--line)}
+.pitem{display:grid;grid-template-columns:22px 1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.pitem input{margin-top:4px}
+.pitem .qty{font-weight:700;text-align:right;max-width:40vw;font-size:13px}
+.pitem .why{grid-column:2/4;font-size:12px;color:var(--sub)}
+.pitem.done .name{text-decoration:line-through;color:var(--sub)}
+.pri{display:inline-block;font-size:10px;padding:0 5px;border-radius:4px;margin-right:6px;color:#fff;vertical-align:1px}
+.pri.must{background:var(--lv4)}.pri.rec{background:var(--lv2)}
+.why .tag{font-size:10px}
+.fixnote{font-size:13px;line-height:1.6;background:color-mix(in srgb, var(--lv2) 12%, var(--card));border:1px solid color-mix(in srgb, var(--lv2) 45%, transparent);border-left:5px solid var(--lv2);border-radius:8px;padding:8px 12px;margin-bottom:10px}
+@media print{.fixnote{display:none}}
+.foot{max-width:1200px;margin:0 auto 32px;padding:0 16px;font-size:12px;color:var(--sub)}
+.foot nav{display:flex;flex-wrap:wrap;gap:4px 16px;margin-bottom:8px;font-size:13px}
+.prnote{font-size:12px;color:var(--sub);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:8px 0}
+.prtag{display:inline-block;font-size:10px;font-weight:700;padding:0 5px;border-radius:3px;border:1px solid var(--sub);color:var(--sub);margin-right:4px}
+.buy{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:2px;font-size:12px}
+.buy a{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--accent);background:var(--card)}
+.buy a:hover{border-color:var(--accent)}
+@media print{.buy,.prnote,.foot nav{display:none!important}}
+h3.sub{font-size:14px;margin:14px 0 4px;color:var(--sub)}
+#shelMap{height:min(640px, 80vh);border-radius:10px;margin-bottom:8px;background:#f2f2f2}
+@media (max-width:600px){#shelMap{height:440px}}
+.muted-tiles{filter:grayscale(1) contrast(1.15) brightness(1.03)}
+.mapbtns{display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pin{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#0a7f3f;color:#fff;font-size:14px;font-weight:800;border:2px solid #fff;box-shadow:0 1px 4px #0008}
+.leaflet-marker-icon .pin > b{transform:rotate(45deg)}
+.pin.home{background:#c62828;width:36px;height:36px;font-size:15px}
+.shlab-wrap{background:none;border:0}
+.shlab{position:absolute;left:20px;top:-30px;white-space:nowrap;background:#fff;color:#0a4f28;border:1px solid #0a7f3f;font-weight:700;font-size:12px;line-height:1.5;padding:0 6px;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.25);cursor:pointer}
+.leaflet-tooltip.shname{background:#fff;color:#0a4f28;border:1px solid #0a7f3f;font-weight:700;font-size:12px;padding:1px 6px;box-shadow:none}
+.leaflet-tooltip.shname::before{display:none}
+.leaflet-tooltip.homename{background:#c62828;color:#fff;border:0;font-weight:700;font-size:12px;padding:1px 6px}
+.leaflet-tooltip.homename::before{display:none}
+.maplegend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--sub);margin-bottom:8px}
+.maplegend span{display:inline-flex;align-items:center;gap:6px}
+.maplegend .pin{transform:none;border-radius:50%;width:18px;height:18px;font-size:10px}
+.shel td.no{width:36px;text-align:center}
+.shel td.no .pin{transform:none;border-radius:50%;cursor:pointer}
+.shel td .src{display:block}
+.dtag{display:inline-flex;align-items:center;gap:3px;font-size:12px;padding:2px 7px 2px 4px;margin:2px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.dtag .emo{font-size:16px;line-height:1}
+.ptags{margin-top:4px}
+.ptags .dtag{background:#f4f4f4;border-color:#ddd;color:#222}
+.shel .why2{display:block;font-size:11px;color:var(--ink);font-weight:600}
+.shel td.no .pin{width:26px;height:26px;font-size:12px}
+.leaflet-div-icon.nopad{background:none;border:0}
+.headline{font-size:17px;margin:0 0 8px;width:100%}
+.overall{flex-direction:row}
+.legend{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.hz{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:420px){.hz{grid-template-columns:1fr}}
+.hzc{border:1px solid var(--line);border-left:6px solid var(--lv0);border-radius:10px;padding:12px 14px}
+.lvb1{border-left-color:var(--lv1)}.lvb2{border-left-color:var(--lv2)}.lvb3{border-left-color:var(--lv3)}.lvb4{border-left-color:var(--lv4)}
+.lvb0{opacity:.8}
+.hzc h3{font-size:15px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.hzbody{display:flex;gap:10px;align-items:flex-start}
+.hzbody .fig{flex:none;color:var(--sub)}
+.plain{margin:0;font-size:14.5px}
+.bar{height:8px;background:var(--line);border-radius:4px;margin:6px 0;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--lv4)}
+details.more{margin-top:8px;font-size:12px;color:var(--sub)}
+details.more summary{cursor:pointer}
+.gloss summary{cursor:pointer}
+.gloss dt{font-weight:700;margin-top:10px;font-size:14px}
+.gloss dd{margin:2px 0 0 0;font-size:14px;color:var(--sub)}
+@media print{
+  header p, header .feat, header .emblem, header .steps, header .steplab, .privacy, form, #cands, #status, .fam, #map, .links, button, .leaflet-control-container{display:none!important}
+  .hero{background:none!important;color:#000} .hero::after{display:none} .hero-in{padding:0 0 12px}
+  body{background:#fff;color:#000} main{display:block} .card{border:0;padding:0;margin-bottom:16px;break-inside:auto}
+  .pitem{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-in">
+    <div class="brand">
+      <svg class="emblem" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M32 4 L56 13 V30 C56 45 46 55 32 60 C18 55 8 45 8 30 V13 Z" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M20 34 L32 23 L44 34" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M24 32 V44 H40 V32" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M29 44 V37 H35 V44" fill="#ffd54a" stroke="#ffd54a" stroke-width="1"/>
+      </svg>
+      <div>
+        <p class="eyebrow">住所と家族構成から考える、わが家の災害対策</p>
+        <h1>我が家の防災カルテ</h1>
+      </div>
+    </div>
+    <p class="lead">住所を入れると、その場所で起こりうる災害（大雨・津波・土砂崩れ・地震など）と、家族に合わせた備えをわかりやすくまとめます。地図をクリックしてもOK。</p>
+    <ul class="feat">
+      <li><span class="ck">✓</span>この場所の災害リスク</li>
+      <li><span class="ck">✓</span>歩いて行ける避難場所</li>
+      <li><span class="ck">✓</span>家族に合わせた備えチェックシート</li>
+    </ul>
+    <ol class="steps" aria-label="カルテ作成の流れ">
+      <li><span class="stepno">1</span>住所を入力</li>
+      <li><span class="stepno">2</span>家族構成を入力</li>
+      <li><span class="stepno">3</span>カルテを作る</li>
+    </ol>
+    <label class="steplab" for="q"><span class="stepno">1</span>住所を入力してください</label>
+    <form id="f">
+      <input id="q" type="text" placeholder="例: 東京都江東区東陽4-11-28 ／ 35°57'32.2&quot;N 139°34'19.1&quot;E" autocomplete="off" aria-label="住所">
+      <button type="button" id="reset" title="入力した住所とレポートを消して、最初の画面に戻ります">リセット</button>
+    </form>
+    <p class="privacy privacy-hero"><span class="lock">🔒</span><span><b>入力した住所は、運営者のサーバーには送信も保存もしません。</b>運営者側にログも残りません。<br>
+      <span class="privacy-sub">※住所から地図上の位置を調べるためだけに、住所の文字を東京大学の住所検索サービス（CSIS）に送ります。<a href="about.html#privacy">くわしく</a></span></span></p>
+    <p class="nexthint">入力したら、下の <b>② 家族構成</b> へ進んでください ↓</p>
+    <p class="srcline">データ: 国土地理院・ハザードマップポータル・防災科学技術研究所・産業技術総合研究所などの公開情報</p>
+  </div>
+</header>
+<div id="cands" class="hidden"></div>
+<section id="famBox" class="fam">
+  <h2 class="steph"><span class="stepno">2</span>家族構成・住まいを入力してください</h2>
+  <p class="famlead">家族に合わせて、備えの数量（水・食料・トイレなど）や必要な準備を計算します。いっしょに暮らす人数とペットを入れてください。</p>
+  <p class="privacy privacy-fam"><span class="lock">🔒</span><span><b>家族構成は、どこにも送信しません。</b>計算はすべてこの端末の中で行い、運営者側にもログは一切残りません。<br>
+    <span class="privacy-sub">次回も使えるよう、この端末のブラウザ内にだけ保存します（「家族構成をリセット」でいつでも消せます）。</span></span></p>
+  <div class="famgrid">
+    <label>大人（18〜64歳）<input type="number" min="0" max="20" id="f_adult" value="0"></label>
+    <label>高齢者（65歳以上）<input type="number" min="0" max="20" id="f_elder" value="0"></label>
+    <label>子ども（3〜17歳）<input type="number" min="0" max="20" id="f_child" value="0"></label>
+    <label>乳幼児（0〜2歳）<input type="number" min="0" max="20" id="f_infant" value="0"></label>
+    <label>犬（頭）<input type="number" min="0" max="20" id="f_dog" value="0"></label>
+    <label>猫（匹）<input type="number" min="0" max="20" id="f_cat" value="0"></label>
+    <label>その他の動物（匹・羽など）<input type="number" min="0" max="50" id="f_other" value="0"></label>
+    <label id="otherKindWrap" class="hidden">その他の動物の種類<input type="text" id="f_otherKind" maxlength="40" placeholder="例: うさぎ、インコ、金魚"></label>
+    <label>住まい<select id="f_house"><option value="detached">戸建て</option><option value="low">集合住宅（1〜5階）</option><option value="high">集合住宅（6階以上）</option></select></label>
+  </div>
+  <div class="famchecks">
+    <label><input type="checkbox" id="f_preg">妊娠中の方がいる</label>
+    <label><input type="checkbox" id="f_care">要介護・障がいのある方がいる</label>
+    <label><input type="checkbox" id="f_med">持病・常備薬がある</label>
+    <label><input type="checkbox" id="f_allergy">食物アレルギーがある</label>
+    <label><input type="checkbox" id="f_car">自家用車がある</label>
+  </div>
+  <div class="famfoot">
+    <button type="button" class="ghost" id="famReset" title="人数をすべて0に、チェックをすべて外し、住まいを戸建てに戻します">家族構成をリセット</button>
+  </div>
+  <div class="gobar">
+    <div class="gotext"><span class="stepno">3</span><span>住所と家族構成を確かめて、カルテを作りましょう</span></div>
+    <button type="submit" form="f" id="go">カルテを作る</button>
+  </div>
+  <div id="status" class="status" role="status"></div>
+</section>
+
+<main id="out" class="hidden">
+  <section class="card summary">
+    <h2>ひとことで言うと</h2>
+    <div class="overall" id="overall"></div>
+    <h3 class="sub">まず知っておきたいこと</h3>
+    <ul class="adv" id="advice"></ul>
+  </section>
+  <section class="card summary savecard" id="saveCard">
+    <h2>このカルテを保存する</h2>
+    <p class="note" style="margin-top:0">保存しておけば、災害で電波がつながらないときでも見られます。作成はこの端末の中だけで行い、住所などを外部に送ることはありません。</p>
+    <div class="savebtns">
+      <button type="button" class="save" id="btnPdfPc"><span class="sv-t">📄 PDFをダウンロード</span><span class="sv-s">A4・印刷向け（PC）</span></button>
+      <button type="button" class="save" id="btnImgSp"><span class="sv-t">📱 スマホ用に画像で保存</span><span class="sv-s">2枚・電波がなくても写真アプリで見られます</span></button>
+      <button type="button" class="save" id="btnPdfSp"><span class="sv-t">📱 スマホ用PDF</span><span class="sv-s">画像と同じ内容のPDF</span></button>
+    </div>
+    <p class="note" id="saveMsg" role="status"></p>
+  </section>
+  <section class="card">
+    <h2>地図</h2>
+    <div class="fixnote" role="note">
+      <b>📍 ピンの位置は合っていますか？</b><br>
+      住所によっては、実際の場所と少しずれることがあります。ずれている場合は、地図上の正しい場所を<b>クリック（スマホはタップ）</b>するか、<b>ピンをドラッグ</b>して訂正してください。訂正した場所で、すべての結果を診断し直します。
+    </div>
+    <div id="map"></div>
+    <div class="loc" id="loc"></div>
+    <div class="links" id="links"></div>
+  </section>
+  <section class="card">
+    <h2>この土地のプロフィール</h2>
+    <table id="basic"></table>
+  </section>
+  <section class="card summary">
+    <h2 class="sech">災害ごとのくわしい結果</h2>
+    <div class="legend">
+      <span><span class="lv lv4">とても高い</span></span><span><span class="lv lv3">高い</span></span><span><span class="lv lv2">注意</span></span><span><span class="lv lv1">低い</span></span><span><span class="lv lv0">想定なし</span></span>
+      <span class="note">← 危険度（このアプリ独自の目安）。危険度の高い順に並んでいます。</span>
+    </div>
+    <div id="haz" class="hz"></div>
+    <p class="note">ハザードマップの地図の色をその地点で読み取って判定しているため、区域の境目付近では結果がずれることがあります。最終的には、お住まいの市区町村のハザードマップで確認してください。<br>
+    この結果は「ハザードマップポータルサイト」（国土交通省・国土地理院）、J-SHIS（防災科学技術研究所）、20万分の1日本シームレス地質図V2（©産総研地質調査総合センター）などを<b>加工して作成</b>したもので、国や各機関が作成・保証したものではありません。水防法に基づく市町村のハザードマップではないため、不動産取引の重要事項説明には使えません。<a href="about.html#sources">出典の一覧</a></p>
+  </section>
+  <section class="card summary" id="prepCard">
+    <div class="prephead">
+      <h2 class="sech">わが家の備えチェックシート</h2>
+      <div><span id="prepProg" class="note"></span> <button type="button" class="ghost" onclick="window.print()">印刷</button></div>
+    </div>
+    <div id="prepIntro" class="note"></div>
+    <p id="prNote" class="prnote hidden"><span class="prtag">PR</span> 「🛒 購入候補を見る」のリンクは広告（アフィリエイトリンク）です。リンク先で購入されると、運営者に紹介料が支払われることがあります。準備済みにチェックした項目にはリンクを表示しません。<a href="about.html#ads">広告について</a></p>
+    <div id="prep"></div>
+    <p class="src">数量の目安: 飲料水1人1日3L、簡易トイレ1人1日5回、カセットボンベ1人1週間約6本（内閣府・農林水産省「家庭備蓄ポータル」）、ペットの備蓄5日分以上（環境省）、住宅用火災警報器・感震ブレーカー・消火器（消防庁）など公的な目安をもとに自動計算しています。チェック状態はこのブラウザに保存されます。</p>
+  </section>
+  <section class="card summary">
+    <h2 class="sech">近くの避難場所</h2>
+    <p class="note" style="margin-top:0">避難場所は災害の種類ごとに決められています。たとえば「洪水」の印がない場所は、大雨のときの避難先には使えません。</p>
+    <div class="mapbtns">
+      <button type="button" class="ghost" id="btnNear">家のまわりを表示</button>
+      <button type="button" class="ghost" id="btnAll">すべての候補を表示</button>
+    </div>
+    <div id="shelMap"></div>
+    <div class="maplegend"><span><span class="pin home"><b>家</b></span>入力した場所</span><span><span class="pin"><b>1</b></span>避難場所（番号は下の表と同じ）</span><span class="note">最初は道路が読める縮尺で、家から歩いて行ける範囲の避難場所を表示しています。</span></div>
+    <table class="shel" id="shel"></table>
+    <p class="note">このデータは市区町村が登録したもので、最新でない場合や未掲載の場合があります。最新の状況は必ず市区町村に確認してください。避難場所は災害の種類ごとに指定されています（「指定緊急避難場所」は命を守るために一時的に逃げる場所、「指定避難所」は避難生活を送る場所で、別のものです）。</p>
+    <p class="src">出典: 国土地理院「指定緊急避難場所データ」（市区町村が指定）を加工して作成</p>
+  </section>
+  <section class="card summary">
+    <details class="gloss">
+      <summary><h2 style="display:inline">ことばの解説</h2></summary>
+      <dl>
+        <dt>浸水の深さ</dt><dd>地面から水面までの高さ。0.5mで大人のひざ、3mで1階の天井、5mで2階の天井あたりが目安です。</dd>
+        <dt>震度6弱</dt><dd>立っているのが難しくなる揺れ。固定していない家具の多くが動いたり倒れたりし、古い木造住宅では倒壊することもあります。</dd>
+        <dt>30年以内の確率</dt><dd>これから30年のうちに、その揺れに1回以上見舞われる確率。家を建てる・住宅ローンを組む期間の目安として使われます。</dd>
+        <dt>液状化</dt><dd>地震の揺れで、水を多く含んだ砂の地面が泥水のようになる現象。建物が傾いたり、マンホールが浮き上がったり、水道管が壊れたりします。</dd>
+        <dt>土砂災害警戒区域（イエローゾーン）／特別警戒区域（レッドゾーン）</dt><dd>がけ崩れなどで被害を受けるおそれがあると都道府県が指定した区域。レッドゾーンは建物が壊れるほどの危険がある区域です。</dd>
+        <dt>警戒レベル</dt><dd>市区町村が出す避難情報の段階。レベル3「高齢者等避難」で高齢者や小さな子どもがいる家庭は避難開始、レベル4「避難指示」で全員避難です。</dd>
+        <dt>立退き避難／垂直避難</dt><dd>立退き避難は家を出て安全な場所へ移ること。垂直避難は建物の上の階へ逃げること。家が流されるおそれがある場所では、垂直避難では身を守れません。</dd>
+        <dt>ハザードマップ</dt><dd>災害が起きたときの被害の想定を地図にしたもの。「想定」なので、範囲外なら絶対に安全というわけではありません。</dd>
+      </dl>
+    </details>
+  </section>
+</main>
+
+<div id="imgOverlay" class="ovl hidden" role="dialog" aria-modal="true" aria-label="スマホ用の画像">
+  <div class="ovl-panel">
+    <div class="ovl-head"><b>スマホ用の画像（2枚）</b><button type="button" class="ghost" id="ovlClose">閉じる</button></div>
+    <p class="note">スマホでは<b>画像を長押しして「写真に追加」（または「画像を保存」）</b>すると、写真アプリからいつでも見られます。PCでは「この画像を保存」を押してください。</p>
+    <div class="ovl-imgs"></div>
+  </div>
+</div>
+
+<footer class="foot">
+  <nav>
+    <a href="about.html#terms">利用規約</a>
+    <a href="about.html#disclaimer">免責事項</a>
+    <a href="about.html#privacy">プライバシーポリシー</a>
+    <a href="about.html#ads">広告について</a>
+    <a href="about.html#sources">出典・データについて</a>
+  </nav>
+  <p>住所検索: <a href="https://geocode.csis.u-tokyo.ac.jp/" target="_blank" rel="noopener">CSISシンプルジオコーディング実験を利用</a>
+  ／ 地図: <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">国土地理院（地理院タイル）</a>
+  ／ ハザード情報: 「<a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener">ハザードマップポータルサイト</a>」を加工して作成
+  ／ 地震: <a href="https://www.j-shis.bosai.go.jp/" target="_blank" rel="noopener">J-SHIS（防災科学技術研究所）</a>
+  ／ 地質: <a href="https://gbank.gsj.jp/seamless/" target="_blank" rel="noopener">20万分の1日本シームレス地質図V2（©産総研地質調査総合センター）</a></p>
+  <p id="copy"></p>
+</footer>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const CFG = Object.assign({siteName:"我が家の防災カルテ", affiliate:{enabled:false}}, window.APP_CONFIG || {});
+const DISA = "https://disaportaldata.gsi.go.jp/raster/";
+
+/* ---------- タイル座標・画素読み取り ---------- */
+function tilePos(lat, lon, z){
+  const n = 2 ** z, xf = (lon + 180) / 360 * n;
+  const r = lat * Math.PI / 180;
+  const yf = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  const x = Math.floor(xf), y = Math.floor(yf);
+  return {x, y, fx: xf - x, fy: yf - y, px: Math.floor((xf - x) * 256), py: Math.floor((yf - y) * 256)};
+}
+// 地点の画素色を返す。タイル無し(404)や透明は null。
+async function samplePixel(layer, lat, lon, z = 17){
+  const t = tilePos(lat, lon, z);
+  const res = await fetch(`${DISA}${layer}/${z}/${t.x}/${t.y}.png`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const bmp = await createImageBitmap(await res.blob());
+  const c = new OffscreenCanvas(256, 256), g = c.getContext("2d", {willReadFrequently: true});
+  g.drawImage(bmp, 0, 0);
+  const d = g.getImageData(t.px, t.py, 1, 1).data;
+  return d[3] < 128 ? null : [d[0], d[1], d[2]];
+}
+function nearest(rgb, legend){
+  let best = null, bd = Infinity;
+  for (const L of legend){
+    const dd = (rgb[0]-L.c[0])**2 + (rgb[1]-L.c[1])**2 + (rgb[2]-L.c[2])**2;
+    if (dd < bd){ bd = dd; best = L; }
+  }
+  return best;
+}
+const sw = rgb => rgb ? `<span class="sw" style="background:rgb(${rgb.join(",")})"></span>` : "";
+
+/* ---------- 凡例 ---------- */
+// h = 図に描く深さ（区分の上限, m）, p = ふだんの言葉での説明
+const DEPTH = [
+  {c:[255,255,179], t:"0.3m未満", lv:1, h:0.3, p:"大人のくるぶし〜ひざ下くらいまで"},
+  {c:[247,245,169], t:"0.5m未満", lv:1, h:0.5, p:"大人のひざくらいまで（床下が水につかる程度）"},
+  {c:[248,225,166], t:"0.3〜0.5m", lv:1, h:0.5, p:"大人のひざくらいまで（床下が水につかる程度）"},
+  {c:[255,216,192], t:"0.5〜3m", lv:2, h:3, p:"1階の床の上〜1階の天井近くまで水につかる"},
+  {c:[255,183,183], t:"3〜5m", lv:3, h:5, p:"2階の床の上まで水が来る（1階は完全に水没）"},
+  {c:[255,145,145], t:"5〜10m", lv:4, h:6.5, p:"2階の天井を超えて屋根まで水につかる"},
+  {c:[242,133,201], t:"10〜20m", lv:4, h:6.5, p:"一般的な家は完全に水没する"},
+  {c:[220,122,220], t:"20m以上", lv:4, h:6.5, p:"一般的な家は完全に水没する"},
+];
+const DURATION = [
+  {c:[250,245,0],   t:"12時間未満", lv:1},
+  {c:[160,210,255], t:"12時間〜1日", lv:2},
+  {c:[0,65,255],    t:"1日〜3日", lv:3},
+  {c:[0,0,180],     t:"3日〜1週間", lv:3},
+  {c:[96,0,150],    t:"1週間〜2週間", lv:4},
+  {c:[180,0,104],   t:"2週間〜4週間", lv:4},
+  {c:[96,0,0],      t:"4週間以上", lv:4},
+];
+const LV_NAME = ["想定なし","低い","注意","高い","とても高い"];
+
+// 土地のなりたち（J-SHIS 微地形区分）をふだんの言葉に
+const LANDFORM = {
+  "埋立地":"海や沼を土砂で埋めて造った土地", "干拓地":"海や湖を堤防で囲い、水を抜いて造った土地",
+  "旧河道":"昔、川が流れていた跡の土地", "後背湿地":"川沿いの、もとは湿地だった低い土地",
+  "三角州・海岸低地":"川が運んだ砂や泥が海辺にたまってできた低い土地", "自然堤防":"川があふれて砂がたまり、周りより少し高くなった土地",
+  "砂州・砂礫州":"波に運ばれた砂や小石が積もってできた土地", "砂丘":"風に運ばれた砂が積もった丘", "砂丘間低地":"砂丘と砂丘の間の低い土地",
+  "扇状地":"川が山から出た所に、土砂が扇の形に積もった土地", "谷底低地":"山や台地にはさまれた谷の底の土地", "河原":"川のすぐそばの、砂や石の土地",
+  "ローム台地":"火山灰が積もってできた高台", "火山灰台地":"火山灰が積もってできた高台", "砂礫質台地":"砂や小石でできた高台", "岩石台地":"岩でできた高台",
+  "丘陵":"なだらかな丘", "山地":"山", "山麓地":"山のふもと", "火山地":"火山", "火山山麓地":"火山のふもと", "火山性丘陵":"火山でできた丘", "磯・岩礁":"岩の多い海岸",
+};
+function geoPlain(g){
+  const age = g.formationAge_ja || "";
+  if (/完新世/.test(age)) return "約1万年前より後にたまった、新しくやわらかい砂や泥";
+  if (/更新世/.test(age)) return "数万〜数十万年前にたまった地層（新しい地層より締まっている）";
+  return "古い時代の地層や岩（かたい地盤）";
+}
+
+// 家の絵に水位を描く（2階建て・高さ約6m）
+function houseFig(h){
+  const px = 11, g = 76, wl = Math.min(h, 6.6) * px;
+  return `<svg class="fig" viewBox="0 0 84 80" width="84" height="80" role="img" aria-label="浸水の深さのイメージ：最大約${h}m">
+    <rect x="0" y="${g - wl}" width="84" height="${wl}" fill="#3d8bfd" opacity=".35"/>
+    <polygon points="8,${g - 55} 34,${g - 70} 60,${g - 55}" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <rect x="12" y="${g - 55}" width="44" height="55" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="12" y1="${g - 33}" x2="56" y2="${g - 33}" stroke="currentColor" stroke-dasharray="2 2"/>
+    <text x="58" y="${g - 40}" font-size="8" fill="currentColor">2階</text><text x="58" y="${g - 6}" font-size="8" fill="currentColor">1階</text>
+    <circle cx="74" cy="${g - 17}" r="2.6" fill="currentColor"/><line x1="74" y1="${g - 14}" x2="74" y2="${g - 6}" stroke="currentColor" stroke-width="1.5"/>
+    <line x1="74" y1="${g - 6}" x2="71" y2="${g}" stroke="currentColor"/><line x1="74" y1="${g - 6}" x2="77" y2="${g}" stroke="currentColor"/>
+    <line x1="0" y1="${g}" x2="84" y2="${g}" stroke="currentColor"/>
+    <line x1="0" y1="${g - wl}" x2="84" y2="${g - wl}" stroke="#1f6fe0" stroke-width="1.5"/>
+  </svg>`;
+}
+const pctBar = p => `<div class="bar"><span style="width:${Math.max(1, Math.min(100, p * 100))}%"></span></div>`;
+const lvBadge = lv => `<span class="lv lv${lv}">${LV_NAME[lv]}</span>`;
+
+/* ---------- 各データ取得 ---------- */
+/* 緯度経度の入力を読み取る。対応する書き方の例：
+   35°57'32.2"N 139°34'19.1"E（Googleマップ）／ 北緯35度57分32.2秒 東経139度34分19.1秒 ／
+   35.95894, 139.57197 ／ 35.95894°N 139.57197°E ／ N35°57'32" E139°34'19"（全角でも可）
+   読み取れないときは null、日本の範囲外なら {error} を返す */
+function parseCoords(input){
+  let s = input.normalize("NFKC")
+    .replace(/[′’‘´`]/g, "'").replace(/[″”“]/g, '"').replace(/''/g, '"').replace(/[º˚]/g, "°")
+    .replace(/北緯/g, "N").replace(/南緯/g, "S").replace(/東経/g, "E").replace(/西経/g, "W")
+    .replace(/緯度|経度/g, " ").replace(/度/g, "°").replace(/分/g, "'").replace(/秒/g, '"')
+    .replace(/[、，,;／/]/g, " ").trim();
+  if (!/\d/.test(s) || /[^\d\s.°'"NSEWnsew+-]/.test(s)) return null;      // 住所など、座標以外の文字があれば対象外
+  s = s.toUpperCase();
+  const re = /([NSEW])?\s*([+-]?\d+(?:\.\d+)?)\s*(?:°\s*(?:(\d+(?:\.\d+)?)\s*'\s*)?(?:(\d+(?:\.\d+)?)\s*"\s*)?)?([NSEW])?/g;
+  const parts = [];
+  for (const m of s.matchAll(re)){
+    if (!m[2]) continue;
+    const deg = Math.abs(parseFloat(m[2])), min = parseFloat(m[3] || 0), sec = parseFloat(m[4] || 0);
+    if (min >= 60 || sec >= 60) return {error:"分・秒は60未満で入力してください。"};
+    const hemi = m[1] || m[5] || "";
+    let v = deg + min / 60 + sec / 3600;
+    if (m[2].startsWith("-") || hemi === "S" || hemi === "W") v = -v;
+    parts.push({v, hemi});
+  }
+  if (parts.length !== 2) return null;
+  let lat, lon;
+  const a = parts[0], b = parts[1];
+  if ("NS".includes(a.hemi) && a.hemi || "EW".includes(b.hemi) && b.hemi){ lat = a.v; lon = b.v; }
+  else if ("EW".includes(a.hemi) && a.hemi || "NS".includes(b.hemi) && b.hemi){ lat = b.v; lon = a.v; }
+  else { lat = a.v; lon = b.v; if (Math.abs(lat) > 90 || (lat > 100 && lon < 60)){ [lat, lon] = [lon, lat]; } } // 「経度, 緯度」の順でも受け付ける
+  if (!(lat >= 20 && lat <= 46 && lon >= 122 && lon <= 154))
+    return {error:"日本国内の緯度経度を入力してください（例: 35°57'32.2\"N 139°34'19.1\"E）。"};
+  return {lat, lon};
+}
+
+async function geocode(q){
+  const pc = parseCoords(q);
+  if (pc && pc.error) throw Object.assign(new Error(pc.error), {user:true});
+  if (pc) return [{lat:pc.lat, lon:pc.lon, title:"入力した座標の地点"}];
+  // 住所 → 緯度経度：東京大学CSIS「シンプルジオコーディング実験」（参加規約 第4条により「CSISシンプルジオコーディング実験を利用」と表示）
+  // 別のサービスに替える場合は、この関数だけを書き換えれば動くようにしてある（戻り値: [{lat, lon, title}]）
+  const r = await fetch("https://geocode.csis.u-tokyo.ac.jp/cgi-bin/simple_geocode.cgi?charset=UTF8&addr=" + encodeURIComponent(q));
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  const xml = new DOMParser().parseFromString(await r.text(), "application/xml");
+  // iLvl: 一致した住所の細かさ（数字が大きいほど細かい。1=都道府県、3=市区町村）。市区町村より粗い一致は「見つからない」扱い
+  return [...xml.querySelectorAll("candidate")]
+    .map(c => ({lat:+c.querySelector("latitude").textContent, lon:+c.querySelector("longitude").textContent,
+      title:c.querySelector("address").textContent.replace(/\//g, ""), lvl:+(c.querySelector("iLvl")?.textContent || 0)}))
+    .filter(c => c.lvl >= 3 && isFinite(c.lat) && isFinite(c.lon));
+}
+async function elevation(lat, lon){
+  const r = await fetch(`https://cyberjapandata2.gsi.go.jp/general/dem/scripts/getelevation.php?lon=${lon}&lat=${lat}&outtype=JSON`);
+  const js = await r.json();
+  return {elev: typeof js.elevation === "number" ? js.elevation : null, src: js.hsrc};
+}
+async function jshisHazard(lat, lon){
+  const r = await fetch(`https://www.j-shis.bosai.go.jp/map/api/pshm/Y2024/AVR/TTL_MTTL/meshinfo.geojson?position=${lon},${lat}&epsg=4326`);
+  const js = await r.json(); return js.features?.[0]?.properties || null;
+}
+async function jshisGround(lat, lon){
+  const r = await fetch(`https://www.j-shis.bosai.go.jp/map/api/sstrct/V3/meshinfo.geojson?position=${lon},${lat}&epsg=4326`);
+  const js = await r.json(); return js.features?.[0]?.properties || null;
+}
+async function geology(lat, lon){
+  const r = await fetch(`https://gbank.gsj.jp/seamless/v2/api/1.2/legend.json?point=${lat},${lon}`);
+  if (!r.ok) return null; return r.json();
+}
+
+/* 指定緊急避難場所 (skhb01..08 = 洪水,土砂,高潮,地震,津波,大規模火事,内水,火山) */
+const SKHB = ["洪水","土砂災害","高潮","地震","津波","大規模な火事","内水氾濫","火山"];
+// 災害カードと同じ絵文字にそろえる
+const SKHB_ICON = ["🌧️","⛰️","🌀","🏚️","🌊","🔥","💦","🌋"];
+const skhbTags = p => SKHB.map((n, j) => p["disaster" + (j + 1)] ? `<span class="dtag" title="${n}に対応"><span class="emo">${SKHB_ICON[j]}</span>${n}</span>` : "").join("");
+async function shelters(lat, lon){
+  const z = 10, t = tilePos(lat, lon, z);
+  const xs = [t.x], ys = [t.y];
+  if (t.fx < .15) xs.push(t.x - 1); if (t.fx > .85) xs.push(t.x + 1);
+  if (t.fy < .15) ys.push(t.y - 1); if (t.fy > .85) ys.push(t.y + 1);
+  const jobs = [];
+  for (let i = 1; i <= 8; i++) for (const x of xs) for (const y of ys)
+    jobs.push(fetch(`https://cyberjapandata.gsi.go.jp/xyz/skhb0${i}/${z}/${x}/${y}.geojson`).then(r => r.ok ? r.json() : null).catch(() => null));
+  const all = new Map();
+  for (const fc of await Promise.all(jobs)){
+    if (!fc) continue;
+    for (const f of fc.features){
+      const [lo, la] = f.geometry.coordinates;
+      const key = f.properties.name + la.toFixed(5) + lo.toFixed(5);
+      if (!all.has(key)) all.set(key, {name:f.properties.name, address:f.properties.address, lat:la, lon:lo, p:f.properties, d:dist(lat, lon, la, lo)});
+    }
+  }
+  return [...all.values()].sort((a, b) => a.d - b.d).slice(0, 60);
+}
+function dist(a, b, c, d){
+  const R = 6371000, r = Math.PI / 180;
+  const x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+
+/* ---------- 判定ロジック ---------- */
+const LIQ_HIGH = ["埋立地","干拓地","旧河道","砂丘間低地","河原","三角州・海岸低地","後背湿地"];
+const LIQ_MID  = ["自然堤防","砂州・砂礫州","扇状地","谷底低地","砂丘"];
+
+function sedimentEval(rgb, name){
+  if (!rgb) return null;
+  const special = rgb[1] < 120; // 赤系 = 特別警戒区域
+  return {lv: special ? 4 : 3, name, special, rgb,
+    text: `${name}の${special ? "土砂災害特別警戒区域（レッドゾーン）" : "土砂災害警戒区域（イエローゾーン）"}`};
+}
+const SED_PLAIN = {"土石流":"大雨で山の土砂や石が一気に流れ下ってくる", "急傾斜地の崩壊":"大雨や地震で急ながけが崩れる", "地すべり":"斜面の土地が広い範囲でずるずるとすべり動く"};
+function pctText(v){ const p = v * 100; return p >= 99.9 ? "99.9%以上" : p < 0.1 ? "0.1%未満" : p.toFixed(1) + "%"; }
+function quakeLv(p){ return p >= .26 ? 4 : p >= .06 ? 3 : p >= .03 ? 2 : 1; }
+
+/* ---------- 地図 ---------- */
+let map, marker, overlays = {};
+function initMap(){
+  if (map) return;
+  map = L.map("map", {zoomControl:true});
+  const attr = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
+  const pale = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {attribution:attr, maxZoom:18}).addTo(map);
+  const photo = L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg", {attribution:attr, maxZoom:18});
+  const hz = (p, n) => L.tileLayer(DISA + p + "/{z}/{x}/{y}.png", {opacity:.65, maxNativeZoom:17, maxZoom:18, attribution:'<a href="https://disaportal.gsi.go.jp/" target="_blank">ハザードマップポータル</a>'});
+  overlays = {
+    "洪水（想定最大）": hz("01_flood_l2_shinsuishin_data").addTo(map),
+    "高潮": hz("03_hightide_l2_shinsuishin_data"),
+    "津波": hz("04_tsunami_newlegend_data"),
+    "土石流": hz("05_dosekiryukeikaikuiki"),
+    "急傾斜地": hz("05_kyukeishakeikaikuiki"),
+    "地すべり": hz("05_jisuberikeikaikuiki"),
+  };
+  L.control.layers({"淡色地図":pale, "航空写真":photo}, overlays, {collapsed:true}).addTo(map);
+  map.on("click", e => correctTo(e.latlng));
+}
+
+/* ---------- メイン ---------- */
+// 郵便番号を取り除く。
+//  ・「〒」「郵便番号」が付いた 3桁-4桁（全角・ハイフン無しも可）は、どこにあっても除去
+//  ・先頭にある 3桁-4桁（例: 347-0105 埼玉県…）も除去
+//  番地（例: 4-11-28、2196）を消さないよう、先頭以外の「〒」無しの数字は触らない
+function stripPostal(s){
+  const Z = "[0-9０-９]", H = "[-－ー‐−―]";
+  const post = `${Z}{3}\\s*${H}?\\s*${Z}{4}(?!${Z})`;
+  return s
+    .replace(new RegExp(`(?:〒|郵便番号\\s*[:：]?)\\s*${post}`, "g"), " ")
+    .replace(new RegExp(`^\\s*${post}(?=\\s|[^0-9０-９${H.slice(1, -1)}]|$)`), " ")
+    .replace(/^[\s,，、]+|[\s,，、]+$/g, "").replace(/\s{2,}/g, " ");
+}
+
+// リセット：住所とレポートを消して最初の画面に戻す（家族構成・備えリストのチェックは残す）
+let searchId = 0;
+$("#reset").addEventListener("click", () => {
+  runId++; searchId++;                       // 検索中・取得中のものがあれば結果を捨てる
+  try{ localStorage.removeItem("lastPt"); }catch{}
+  $("#q").value = "";
+  $("#cands").classList.add("hidden"); $("#cands").innerHTML = "";
+  setStatus("");
+  $("#out").classList.add("hidden");
+  STATE = null; baseTitle = "";
+  if (marker){ marker.remove(); marker = null; }
+  if (shelLayer){ shelLayer.clearLayers(); shelMarkers = []; shelLabels = []; shelView = null; }
+  window.scrollTo({top:0, behavior:"smooth"});
+  $("#q").focus({preventScroll:true});
+});
+
+// 入力の流れ：①住所 → ②家族構成 → ③カルテを作る
+const famCount = () => { const F = readFam(); return F.adult + F.elder + F.child + F.infant; };
+const goFamily = () => { $("#famBox").scrollIntoView({behavior:"smooth", block:"start"}); $("#f_adult").focus({preventScroll:true}); };
+let noFamConfirmed = false;   // 人数0のまま作成するか、一度確認したか
+$("#famBox").addEventListener("input", () => { noFamConfirmed = false; if ($("#status").classList.contains("warn")) setStatus(""); });
+
+$("#f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const fromGo = e.submitter && e.submitter.id === "go";
+  const raw = $("#q").value.trim();
+  // 住所が空なら ① に戻す
+  if (!raw){
+    setStatus("① の住所を入力してください。", true);
+    window.scrollTo({top:0, behavior:"smooth"}); $("#q").focus({preventScroll:true});
+    return;
+  }
+  // 住所欄で Enter を押したとき：家族構成がまだなら ② へ案内（入力済みならそのまま作成）
+  if (!fromGo && famCount() === 0){ setStatus(""); goFamily(); return; }
+  // ③ を押したが人数が0人：一度だけ確認する
+  if (fromGo && famCount() === 0 && !noFamConfirmed){
+    noFamConfirmed = true;
+    setStatus("② の家族構成がまだ入力されていません。入力すると、備えの数量が家族に合わせて計算されます。このまま作る場合は、もう一度「カルテを作る」を押してください（1人分で計算します）。", true);
+    goFamily();
+    return;
+  }
+  const q = stripPostal(raw);
+  if (!q){ setStatus("郵便番号だけでは検索できません。住所も入力してください。"); return; }
+  if (q !== raw) $("#q").value = q;   // 郵便番号を取り除いた住所を入力欄に表示
+  setStatus("住所を検索中…");
+  const sid = ++searchId;
+  try{
+    const c = await geocode(q);
+    if (sid !== searchId) return;   // 検索中にリセット（または別の検索）が行われた
+    if (!c.length){ setStatus("住所が見つかりませんでした。表記を変えて試してください。"); return; }
+    showCands(c);
+    run(c[0]);
+    // 作成したカルテの先頭へ移動
+    setTimeout(() => $("#out").scrollIntoView({behavior:"smooth", block:"start"}), 50);
+  }catch(err){ if (sid === searchId) setStatus((err.user ? "" : "検索に失敗しました: ") + err.message, !!err.user); }
+});
+function showCands(c){
+  const box = $("#cands");
+  if (c.length < 2){ box.classList.add("hidden"); return; }
+  box.innerHTML = `候補 ${c.length} 件: <select>${c.slice(0, 30).map((x, i) => `<option value="${i}">${esc(x.title)}</option>`).join("")}</select>`;
+  box.classList.remove("hidden");
+  box.querySelector("select").onchange = ev => run(c[+ev.target.value]);
+}
+const setStatus = (s, warn = false) => { const el = $("#status"); el.textContent = s; el.classList.toggle("warn", warn && !!s); };
+const esc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+const safe = p => p.then(v => ({ok:true, v}), e => ({ok:false, e}));
+
+let runId = 0;
+// 位置の手動訂正（地図クリック・ピンのドラッグ）。住所名はそのまま残し「手動で訂正」と付ける
+let baseTitle = "";
+function correctTo(ll){
+  const name = baseTitle || "地図で選んだ場所";
+  run({lat:ll.lat, lon:ll.lng, title:`${name}（位置を手動で訂正）`}, true);
+}
+async function run(pt, fromClick = false){
+  const id = ++runId;
+  const {lat, lon} = pt;
+  // 最後に調べた場所をこのブラウザに保存（ページを閉じたり再読み込みしても、レポートを自動で再表示するため）
+  try{ localStorage.setItem("lastPt", JSON.stringify({lat, lon, title:pt.title, q:$("#q").value})); }catch{}
+  $("#out").classList.remove("hidden");
+  initMap();
+  if (!fromClick) map.setView([lat, lon], 16);
+  if (marker) marker.setLatLng([lat, lon]);
+  else marker = L.marker([lat, lon], {draggable:true, autoPan:true, title:"ドラッグして位置を訂正できます"})
+    .on("dragend", e => correctTo(e.target.getLatLng())).addTo(map);
+  if (!fromClick) baseTitle = pt.title.replace(/（位置を手動で訂正）$/, "");
+  setTimeout(() => map.invalidateSize(), 50);
+  $("#loc").textContent = `${pt.title}　（緯度 ${lat.toFixed(6)}, 経度 ${lon.toFixed(6)}）`;
+  $("#links").innerHTML = [
+    [`https://disaportal.gsi.go.jp/hazardmap/maps/index.html?ll=${lat},${lon}&z=16&base=pale&vs=c1j0l0u0t0h0z0`, "重ねるハザードマップ"],
+    [`https://disaportal.gsi.go.jp/hazardmap/maps/index.html?ll=${lat},${lon}&z=16`, "わがまちハザードマップ（自治体）"],
+    [`https://maps.gsi.go.jp/#16/${lat}/${lon}/&base=std&ls=std%7Cexperimental_landformclassification1&disp=11`, "地理院地図（地形分類）"],
+    [`https://www.j-shis.bosai.go.jp/map/?lat=${lat}&lon=${lon}&zoom=13`, "J-SHIS Map"],
+    [`https://gbank.gsj.jp/geonavi/geonavi.php#15,${lat},${lon}`, "地質図Navi"],
+    [`https://gbank.gsj.jp/activefault/search?search_no=j001&version_no=1&search_mode=2&lat=${lat}&lon=${lon}`, "活断層データベース"],
+  ].map(([u, t]) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join("");
+  setStatus("各機関のデータを取得中…");
+  $("#overall").innerHTML = ""; $("#advice").innerHTML = "";
+  $("#haz").innerHTML = `<p class="note">取得中…</p>`;
+  $("#basic").innerHTML = ""; $("#shel").innerHTML = `<tr><td>取得中…</td></tr>`;
+
+  const P = {
+    elev: safe(elevation(lat, lon)),
+    flood: safe(samplePixel("01_flood_l2_shinsuishin_data", lat, lon)),
+    floodL1: safe(samplePixel("01_flood_l1_shinsuishin_newlegend_data", lat, lon)),
+    dur: safe(samplePixel("01_flood_l2_keizoku_data", lat, lon)),
+    hanran: safe(samplePixel("01_flood_l2_kaokutoukai_hanran_data", lat, lon)),
+    kagan: safe(samplePixel("01_flood_l2_kaokutoukai_kagan_data", lat, lon)),
+    tide: safe(samplePixel("03_hightide_l2_shinsuishin_data", lat, lon)),
+    tsunami: safe(samplePixel("04_tsunami_newlegend_data", lat, lon)),
+    doseki: safe(samplePixel("05_dosekiryukeikaikuiki", lat, lon)),
+    kyuke: safe(samplePixel("05_kyukeishakeikaikuiki", lat, lon)),
+    jisu: safe(samplePixel("05_jisuberikeikaikuiki", lat, lon)),
+    jh: safe(jshisHazard(lat, lon)),
+    jg: safe(jshisGround(lat, lon)),
+    geo: safe(geology(lat, lon)),
+    shel: safe(shelters(lat, lon)),
+  };
+  const R = {};
+  await Promise.all(Object.entries(P).map(async ([k, p]) => R[k] = await p));
+  if (id !== runId) return;
+  render(R, pt);
+  setStatus("");
+}
+
+function render(R, pt){
+  // 各カード: icon, cat(やさしい名前), lv, plain(ひとこと説明), fig(図), detail(専門的な数値), src(出典), short(サマリー用)
+  const rows = [], adv = [];
+  const fail = r => `データを取得できませんでした（${esc(r.e?.message)}）`;
+  const add = o => rows.push(o);
+  const NO_ZONE = "この場所は、公表されている想定の範囲外です。";
+  const NO_WATER = "地図に色が付いていない場所です。想定される深さが0.1m未満か、この地域の想定が公表されていない可能性があります（「安全」という意味ではありません）。";
+
+  // 洪水（最大級）
+  {
+    const r = R.flood, base = {icon:"🌧️", cat:"川があふれたとき（想定される最大級の大雨）", short:"大雨による浸水", src:"国土交通省・都道府県「洪水浸水想定区域（想定最大規模）」"};
+    if (!r.ok) add({...base, lv:0, plain:fail(r)});
+    else if (!r.v) add({...base, lv:0, plain:NO_WATER + "想定が公表されていない中小の川や、下水があふれる浸水（内水氾濫）も含まれていません。"});
+    else { const L = nearest(r.v, DEPTH);
+      add({...base, lv:L.lv, plain:`水の深さは<b>最大で${L.t}</b>。<br>${L.p}おそれがあります。`, fig:houseFig(L.h), detail:`想定浸水深 ${L.t}${sw(r.v)}（1000年に1度程度の大雨を想定）`});
+      adv.push(L.lv >= 3 ? "大雨・台風のときは、家の2階以上まで水が来るおそれがあります。<b>早めに家を出て、浸水しない場所へ避難</b>する計画を立てましょう。"
+                         : "大雨のときは家が水につかるおそれがあります。避難先と、そこまでの道を確認しておきましょう。"); }
+  }
+  {
+    const r = R.floodL1;
+    if (r.ok && r.v){ const L = nearest(r.v, DEPTH);
+      add({icon:"☔", cat:"川があふれたとき（数十〜100年に1度の大雨）", short:"大雨による浸水", lv:Math.min(L.lv + 1, 4),
+        plain:`最大級でなくても、<b>${L.t}</b>の浸水が想定されています。<br>${L.p}おそれがあり、一生のうちに経験してもおかしくない規模です。`, fig:houseFig(L.h),
+        detail:`想定浸水深 ${L.t}${sw(r.v)}（計画規模）`, src:"国土交通省「洪水浸水想定区域（計画規模）」"}); }
+  }
+  {
+    const r = R.dur;
+    if (r.ok && r.v){ const L = nearest(r.v, DURATION);
+      add({icon:"⏳", cat:"水が引くまでの時間", short:"浸水の長期化", lv:L.lv,
+        plain:`水につかってから引くまで<b>${L.t}</b>かかる想定です。${L.lv >= 3 ? "<br>その間は家から出られず、電気・水道・トイレも使えなくなるおそれがあります。" : ""}`,
+        detail:`浸水継続時間 ${L.t}${sw(r.v)}（深さ0.5m以上の浸水が続く時間）`, src:"国土交通省・都道府県「浸水継続時間」"});
+      if (L.lv >= 3) adv.push(`水が引くまで${L.t}かかる想定です。家にとどまるなら、<b>水・食料・トイレを1週間分以上</b>用意しましょう。`); }
+  }
+  {
+    const a = R.hanran, b = R.kagan;
+    if (a.ok && b.ok){
+      const t = [a.v && "堤防が壊れたときの激しい水の流れ", b.v && "川岸が削られること"].filter(Boolean);
+      add({icon:"⚠️", cat:"家が壊れる・流されるおそれ", short:"家が流されるおそれ", lv:t.length ? 4 : 0,
+        plain:t.length ? `<b>${t.join("や")}によって、家が壊れたり流されたりするおそれがある区域</b>です。2階に逃げるだけでは身を守れません。` : NO_ZONE,
+        detail:t.length ? `家屋倒壊等氾濫想定区域（${[a.v && "氾濫流", b.v && "河岸侵食"].filter(Boolean).join("・")}）` : "家屋倒壊等氾濫想定区域外", src:"国土交通省・都道府県"});
+      if (t.length) adv.push("<b>家が流されるおそれのある区域</b>です。大雨のときは2階に上がるのではなく、必ず<b>区域の外へ避難</b>してください。");
+    }
+  }
+  {
+    const r = R.tide, base = {icon:"🌀", cat:"高潮（台風で海面が高くなる）", short:"高潮", src:"都道府県「高潮浸水想定区域」"};
+    if (!r.ok) add({...base, lv:0, plain:fail(r)});
+    else if (!r.v) add({...base, lv:0, plain:NO_WATER});
+    else { const L = nearest(r.v, DEPTH);
+      add({...base, lv:L.lv, plain:`強い台風で海水が押し寄せると、水の深さは<b>最大で${L.t}</b>。<br>${L.p}おそれがあります。`, fig:houseFig(L.h), detail:`想定浸水深 ${L.t}${sw(r.v)}`});
+      adv.push("台風が近づいたら高潮に注意。自治体の避難情報が出たらすぐ動けるようにしておきましょう。"); }
+  }
+  {
+    const r = R.tsunami, base = {icon:"🌊", cat:"津波", short:"津波", src:"都道府県「津波浸水想定」"};
+    if (!r.ok) add({...base, lv:0, plain:fail(r)});
+    else if (!r.v) add({...base, lv:0, plain:NO_WATER});
+    else { const L = nearest(r.v, DEPTH);
+      add({...base, lv:Math.max(L.lv, 3), plain:`大きな地震のあと、水の深さ<b>最大${L.t}</b>の津波が来るおそれがあります。<br>${L.p}深さです。`, fig:houseFig(L.h), detail:`想定浸水深 ${L.t}${sw(r.v)}`});
+      adv.push("<b>津波が来るおそれ</b>があります。強い揺れや長い揺れを感じたら、警報を待たずにすぐ高台や津波避難ビルへ。"); }
+  }
+  // 土砂
+  {
+    const parts = [["土石流", R.doseki], ["急傾斜地の崩壊", R.kyuke], ["地すべり", R.jisu]];
+    const hits = parts.map(([n, r]) => r.ok ? sedimentEval(r.v, n) : null).filter(Boolean);
+    const failed = parts.some(([, r]) => !r.ok);
+    const base = {icon:"⛰️", cat:"土砂災害（がけ崩れ・土石流など）", short:"土砂災害", src:"都道府県「土砂災害警戒区域・特別警戒区域」"};
+    if (hits.length){
+      const lv = Math.max(...hits.map(h => h.lv));
+      add({...base, lv, plain:hits.map(h => `<b>${h.special ? "とくに危険な区域（レッドゾーン）" : "注意が必要な区域（イエローゾーン）"}</b>：${SED_PLAIN[h.name]}おそれ。${h.special ? "建物がこわれるほどの力がかかる可能性があります。" : "土砂が家まで届く可能性があります。"}`).join("<br>"),
+        detail:hits.map(h => h.text + sw(h.rgb)).join("<br>")});
+      adv.push(lv === 4 ? "<b>土砂災害でとくに危険な区域</b>です。大雨のときは「警戒レベル3（高齢者等避難）」が出た時点で早めに避難を。" : "<b>土砂災害に注意が必要な区域</b>です。大雨のときは早めに区域の外へ避難しましょう。");
+    } else add({...base, lv:0, plain:failed ? "一部のデータを取得できませんでした。" : NO_ZONE});
+  }
+  // 地震
+  {
+    const r = R.jh, base = {icon:"🏚️", cat:"大きな地震の起こりやすさ", short:"大きな地震", src:"防災科学技術研究所 J-SHIS「確率論的地震動予測地図」2024年版"};
+    if (!r.ok || !r.v) add({...base, lv:0, plain:r.ok ? "データがありません。" : fail(r)});
+    else {
+      const p6 = +r.v.T30_I55_PS, p6s = +r.v.T30_I60_PS, p5 = +r.v.T30_I45_PS;
+      const lv = quakeLv(p6);
+      add({...base, lv,
+        plain:`今後30年のうちに、<b>震度6弱以上</b>（立っているのが難しく、固定していない家具の多くが倒れる揺れ）に見舞われる確率は<b>${pctText(p6)}</b>。${pctBar(p6)}${lv >= 3 ? "日本の中でも高い水準です。" : "確率が低くても、地震は日本中どこでも起こりえます。"}`,
+        detail:`30年超過確率：震度5弱以上 ${pctText(p5)}／震度6弱以上 ${pctText(p6)}／震度6強以上 ${pctText(p6s)}`});
+      if (lv >= 3) adv.push(`30年以内に震度6弱以上の揺れが来る確率は<b>${pctText(p6)}</b>。<b>家具の固定</b>と、家の耐震性（とくに1981年以前の建物）を確認しましょう。`);
+    }
+  }
+  {
+    const r = R.jg;
+    if (r.ok && r.v){
+      const arv = +r.v.ARV, avs = +r.v.AVS, name = r.v.JNAME;
+      const lvAmp = arv >= 2.0 ? 3 : arv >= 1.6 ? 2 : 1;
+      add({icon:"〰️", cat:"地面の揺れやすさ", short:"揺れやすい地盤", lv:lvAmp,
+        plain:`この場所の地面は、地下のかたい地盤に比べて揺れが<b>約${arv.toFixed(1)}倍</b>に強まります。<br>${arv >= 2 ? "やわらかい地盤で、<b>揺れやすい</b>土地です。" : arv >= 1.6 ? "<b>やや揺れやすい</b>土地です。" : "比較的揺れにくい土地です。"}`,
+        detail:`表層地盤増幅率 ${arv.toFixed(2)}（2.0以上で揺れやすい）／ AVS30 ${avs.toFixed(0)} m/s（地表から30mまでの地盤のかたさ。小さいほどやわらかい）`, src:"防災科学技術研究所 J-SHIS「表層地盤」（250m四方ごと）"});
+      const lvLiq = LIQ_HIGH.includes(name) ? 3 : LIQ_MID.includes(name) ? 2 : 1;
+      add({icon:"💧", cat:"液状化（地震で地面が泥水のようになる）", short:"液状化", lv:lvLiq,
+        plain:`この土地は<b>${esc(LANDFORM[name] || name)}</b>です。<br>${["", "液状化は起こりにくい土地です。", "条件によっては液状化することがあります。", "<b>液状化が起こりやすい土地</b>です。建物が傾いたり、水道・下水道が長く使えなくなったりするおそれがあります。"][lvLiq]}`,
+        detail:`微地形区分「${esc(name)}」をもとにした目安`, src:"防災科学技術研究所 J-SHIS「微地形区分」"});
+      if (lvLiq >= 3) adv.push(`この土地は${esc(LANDFORM[name] || name)}で、<b>液状化が起こりやすい</b>土地です。地震後に水道やトイレが長く使えなくなることを想定して備えましょう。`);
+    }
+  }
+
+  // 基礎情報（やさしい言葉で）
+  const b = [];
+  const e = R.elev;
+  if (e.ok && e.v.elev != null){
+    const v = e.v.elev;
+    b.push(["土地の高さ", `海面から <b>${v.toFixed(1)} m</b>${v < 0 ? "（<b>海面より低い土地</b>）" : v < 5 ? "（海面に近い低い土地）" : ""}<div class="src">標高・国土地理院（${esc(e.v.src)}）</div>`]);
+    if (v < 3) adv.push(`この場所は海面から${v.toFixed(1)}mの<b>低い土地</b>です。大雨・高潮・津波など、水による災害全般に注意しましょう。`);
+  } else b.push(["土地の高さ", "取得できませんでした"]);
+  if (R.jg.ok && R.jg.v) b.push(["土地のなりたち", `${esc(LANDFORM[R.jg.v.JNAME] || R.jg.v.JNAME)}<div class="src">微地形区分「${esc(R.jg.v.JNAME)}」・防災科研 J-SHIS</div>`]);
+  if (R.geo.ok && R.geo.v) b.push(["地下の地層", `${geoPlain(R.geo.v)}<div class="src">${esc(R.geo.v.lithology_ja)}（${esc(R.geo.v.formationAge_ja)}）・産総研 シームレス地質図</div>`]);
+  $("#basic").innerHTML = b.map(([k, v]) => `<tr><th style="width:30%">${k}</th><td>${v}</td></tr>`).join("");
+
+  // ハザードカード（危険度の高い順）
+  const sorted = [...rows].sort((a, b) => b.lv - a.lv);
+  $("#haz").innerHTML = sorted.map(r => `<article class="hzc lvb${r.lv}">
+      <h3><span>${r.icon} ${r.cat}</span>${lvBadge(r.lv)}</h3>
+      <div class="hzbody">${r.fig || ""}<div class="plain">${r.plain}</div></div>
+      ${r.detail || r.src ? `<details class="more"><summary>くわしいデータと出典</summary>${r.detail ? `<div>${r.detail}</div>` : ""}<div class="src">${r.src || ""}</div></details>` : ""}
+    </article>`).join("");
+
+  // ひとことで言うと
+  const top = sorted.filter(r => r.lv >= 3);
+  const names = [...new Set(top.map(r => r.short))];
+  const chips = new Map(); for (const r of top) if (!chips.has(r.short)) chips.set(r.short, r.lv);
+  $("#overall").innerHTML = names.length
+    ? `<p class="headline">この場所で特に気をつけたいのは、<b>${names.slice(0, 3).map(n => `「${n}」`).join("")}</b>${names.length > 3 ? "など" : ""}です。</p>` +
+      [...chips].map(([n, lv]) => `<span class="chip"><span class="dot" style="background:var(--lv${lv})"></span>${n}：${LV_NAME[lv]}</span>`).join("")
+    : `<p class="headline">公表されているデータでは、<b>特に高いリスクは見つかりませんでした</b>。ただし地震はどこでも起こりうるので、基本の備えは必要です。</p>`;
+  adv.push("ハザードマップは「想定」です。範囲外でも絶対に安全とは限りません。小さな川・ため池・下水があふれる浸水などは想定に含まれていないことがあります。");
+  $("#advice").innerHTML = adv.map(a => `<li>${a}</li>`).join("");
+
+  // 避難場所
+  const s = R.shel;
+  let shelCands = [];
+  if (!s.ok || !s.v.length) $("#shel").innerHTML = `<tr><td>周辺の避難場所データを取得できませんでした。</td></tr>`;
+  else {
+    const cands = shelCands = pickShelters(s.v, hazSummary(R), R);
+    $("#shel").innerHTML = `<tr><th></th><th>名称・住所</th><th style="width:12%">距離</th><th>対応する災害</th></tr>` + cands.map((x, i) => {
+      const tags = skhbTags(x.p);
+      return `<tr><td class="no"><span class="pin" data-i="${i}" title="地図で表示"><b>${i + 1}</b></span></td>
+        <td><b>${esc(x.name)}</b>${x.why.length ? `<span class="why2">${x.why.map(w => w + "のときの最寄り").join("・")}</span>` : ""}<span class="src">${esc(x.address)}</span></td>
+        <td>${x.d < 1000 ? Math.round(x.d) + " m" : (x.d / 1000).toFixed(1) + " km"}</td><td>${tags}</td></tr>`;
+    }).join("");
+    drawShelterMap(pt, cands);
+  }
+  if (s.ok && s.v.length && s.v[0].d > 1500)
+    $("#shel").innerHTML += `<tr><td colspan="4" class="note">⚠ 最寄りが1.5km以上離れています。国土地理院のデータに当該市区町村の避難場所が未収録の可能性があります（例: 東京都江東区・墨田区など）。自治体の防災マップで確認してください。</td></tr>`;
+
+  // レポート（PDF・画像）作成用に、表示した内容をまとめて保持
+  STATE = {H: hazSummary(R), shel: s.ok ? s.v : [], title: pt.title, pt,
+    rows: sorted, top, names, advice: adv.slice(), basic: b, cands: shelCands,
+    shelFar: !!(s.ok && s.v.length && s.v[0].d > 1500), createdAt: new Date()};
+  renderPrep();
+}
+
+/* ---------- 避難場所の候補選び・地図 ---------- */
+// 近い順6か所 ＋ この場所で想定される災害ごとの最寄り（表に入っていなければ追加）
+function pickShelters(all, H, R){
+  const need = [[4, "地震"], [6, "大規模な火事"]];
+  if (H.flood || H.dur) need.push([1, "洪水"]);
+  if (H.sed) need.push([2, "土砂災害"]);
+  if (H.tide) need.push([3, "高潮"]);
+  if (H.tsunami) need.push([5, "津波"]);
+  if (H.elev != null && H.elev < 5) need.push([7, "内水氾濫"]);
+  const out = all.slice(0, 6).map(x => ({...x, why: []}));
+  for (const [idx, label] of need){
+    const hit = all.find(x => x.p["disaster" + idx]);
+    if (!hit) continue;
+    let c = out.find(x => x.name === hit.name && x.lat === hit.lat && x.lon === hit.lon);
+    if (!c){ c = {...hit, why: []}; out.push(c); }
+    c.why.push(label);
+  }
+  return out.sort((a, b) => a.d - b.d);
+}
+
+let shelMap, shelLayer, shelMarkers = [], shelView = null;
+// 道路が読める縮尺（14〜17）で、家と「歩いて行ける範囲(1.5km以内)」の避難場所が入るように表示
+function viewNear(){
+  const {home, cands} = shelView;
+  // 1.5km以内を「近い順」に最大6か所。入りきらなければ遠いものから外す（近い避難場所が画面外にならないように）
+  let near = [...cands].sort((a, b) => a.d - b.d).filter(x => x.d <= 1500).slice(0, 6);
+  if (!near.length) near = cands.slice(0, 1);
+  const pad = L.point(36, 36);
+  const fit = list => { const b = L.latLngBounds([home, ...list.map(x => [x.lat, x.lon])]); return [b, shelMap.getBoundsZoom(b, false, pad)]; };
+  let [b, z] = fit(near);
+  // 道路が読める z14 以上に収まるまで、遠い候補から外す（画面が小さいスマホでも近い順に入るように）
+  while (z < 14 && near.length > 1){ near = near.slice(0, -1); [b, z] = fit(near); }
+  shelMap.setView(b.getCenter(), Math.max(14, Math.min(17, z)));
+}
+function viewAll(){
+  const {home, cands} = shelView;
+  shelMap.fitBounds(L.latLngBounds([home, ...cands.map(x => [x.lat, x.lon])]), {padding:[50, 50], maxZoom:17});
+}
+function drawShelterMap(pt, cands){
+  const attr = '<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank">国土地理院</a>';
+  if (!shelMap){
+    shelMap = L.map("shelMap", {scrollWheelZoom:false});
+    shelMap.createPane("shelLabels").style.zIndex = 590; // ピン（600）のすぐ下
+    shelMap.on("zoomend moveend resize", layoutLabels);
+    // 淡色地図をさらにグレー化：道路は読めるが、色は避難場所と家だけが目立つように
+    L.tileLayer("https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png", {attribution:attr, maxZoom:18, className:"muted-tiles"}).addTo(shelMap);
+    shelLayer = L.layerGroup().addTo(shelMap);
+    $("#btnNear").onclick = () => viewNear();
+    $("#btnAll").onclick = () => viewAll();
+    $("#shel").addEventListener("click", e => {
+      const p = e.target.closest(".pin[data-i]"); if (!p) return;
+      const m = shelMarkers[+p.dataset.i]; if (!m) return;
+      $("#shelMap").scrollIntoView({behavior:"smooth", block:"center"});
+      shelMap.setView(m.getLatLng(), Math.max(shelMap.getZoom(), 16)); m.openPopup();
+    });
+  }
+  shelLayer.clearLayers(); shelMarkers = []; shelLabels = [];
+  // ピンの先端が地点を指すよう、回転後の先端位置(中心から真下へ size/√2)にアンカーを置く
+  const icon = (html, cls, size) => L.divIcon({className:"nopad", html:`<span class="pin ${cls}"><b>${html}</b></span>`,
+    iconSize:[size, size], iconAnchor:[size / 2, size / 2 + size * 0.71], popupAnchor:[0, -size], tooltipAnchor:[size / 2, -size * 0.2]});
+  L.marker([pt.lat, pt.lon], {icon:icon("家", "home", 36), zIndexOffset:1000})
+    .bindPopup(`<b>入力した場所</b><br>${esc(pt.title)}`)
+    .addTo(shelLayer);
+  cands.forEach((x, i) => {
+    const tags = `<div class="ptags">${skhbTags(x.p)}</div>`;
+    const short = x.name.length > 12 ? x.name.slice(0, 12) + "…" : x.name;
+    const m = L.marker([x.lat, x.lon], {icon:icon(i + 1, "", 30)})
+      .bindPopup(`<b>${i + 1}. ${esc(x.name)}</b><br>${esc(x.address)}<br>家から約${fmtD(x.d)}（直線距離）<br>使える災害：${tags}${x.why.length ? `<br><b>${x.why.join("・")}のときの最寄り</b>` : ""}`)
+      .addTo(shelLayer);
+    shelMarkers.push(m);
+    // 名前ラベルは別レイヤーに置き、重ならない位置を layoutLabels() で決める
+    const lab = L.marker([x.lat, x.lon], {pane:"shelLabels", keyboard:false, zIndexOffset:-1000,
+      icon:L.divIcon({className:"shlab-wrap", html:`<span class="shlab">${i + 1} ${esc(short)}</span>`, iconSize:[0, 0], iconAnchor:[0, 0]})})
+      .on("click", () => m.openPopup()).addTo(shelLayer);
+    shelLabels.push(lab);
+  });
+  shelView = {home:[pt.lat, pt.lon], cands};
+  setTimeout(() => { shelMap.invalidateSize(); viewNear(); layoutLabels(); }, 60);
+}
+
+/* ---------- 避難場所ラベルの配置（重なり回避） ----------
+   ピンの周り8方向＋少し離れた位置を順に試し、他のラベル・ピン（家を含む）と重ならない最初の位置に置く。
+   どこにも置けないときは、重なりが最も小さい位置を選ぶ。ズーム・移動のたびに置き直す。 */
+let shelLabels = [];
+function layoutLabels(){
+  if (!shelMap || !shelView) return;
+  const R = (x, y, w, h) => ({x, y, w, h});
+  const overlap = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
+  // ピン（先端が地点、本体は先端の約21px上）の占める範囲
+  const pinBox = (ll, size) => { const p = shelMap.latLngToContainerPoint(ll); const c = size * 0.71, r = size * 0.62;
+    return R(p.x - r, p.y - c - r, r * 2, r * 2); };
+  const obstacles = [pinBox(L.latLng(shelView.home), 36), ...shelMarkers.map(m => pinBox(m.getLatLng(), 30))];
+  const placed = [];
+  shelLabels.forEach(lab => {
+    const span = lab.getElement()?.querySelector(".shlab"); if (!span) return;
+    const w = span.offsetWidth, h = span.offsetHeight;
+    const p = shelMap.latLngToContainerPoint(lab.getLatLng());
+    const cx = p.x, cy = p.y - 21, g = 20;   // ピン本体の中心
+    const cands = [
+      [cx + g, cy - h / 2], [cx - g - w, cy - h / 2],                 // 右・左
+      [cx - w / 2, cy - g - h], [cx - w / 2, p.y + 4],                 // 上・下
+      [cx + g - 4, cy - g - h + 4], [cx + g - 4, cy + g - 6],          // 右上・右下
+      [cx - g - w + 4, cy - g - h + 4], [cx - g - w + 4, cy + g - 6],  // 左上・左下
+      [cx + g, cy - h / 2 - h - 2], [cx + g, cy + h / 2 + 2],          // 右の一段上・一段下
+      [cx - g - w, cy - h / 2 - h - 2], [cx - g - w, cy + h / 2 + 2],  // 左の一段上・一段下
+    ];
+    let best = null, bestCost = Infinity;
+    for (const [x, y] of cands){
+      const b = R(x, y, w, h);
+      let cost = 0;
+      for (const o of [...obstacles, ...placed]) cost += overlap(b, o);
+      if (cost < bestCost){ best = b; bestCost = cost; if (cost === 0) break; }
+    }
+    placed.push(best);
+    span.style.left = (best.x - p.x) + "px";
+    span.style.top = (best.y - p.y) + "px";
+  });
+}
+
+/* ======================================================================
+   備えリスト（ハザード × 家族構成）
+   ====================================================================== */
+let STATE = null;
+const lvOf = (r, legend) => r.ok && r.v ? nearest(r.v, legend).lv : 0;
+function hazSummary(R){
+  const sed = [R.doseki, R.kyuke, R.jisu].map(r => r.ok && r.v ? (r.v[1] < 120 ? 4 : 3) : 0);
+  const jg = R.jg.ok && R.jg.v ? R.jg.v : null, jh = R.jh.ok && R.jh.v ? R.jh.v : null;
+  return {
+    flood: Math.max(lvOf(R.flood, DEPTH), lvOf(R.floodL1, DEPTH)),
+    dur: lvOf(R.dur, DURATION),
+    collapse: !!((R.hanran.ok && R.hanran.v) || (R.kagan.ok && R.kagan.v)),
+    tide: lvOf(R.tide, DEPTH),
+    tsunami: R.tsunami.ok && R.tsunami.v ? Math.max(3, nearest(R.tsunami.v, DEPTH).lv) : 0,
+    sed: Math.max(...sed),
+    quake: jh ? quakeLv(+jh.T30_I55_PS) : 2,
+    quakeP: jh ? +jh.T30_I55_PS : null,
+    amp: jg ? +jg.ARV : null,
+    liq: jg ? (LIQ_HIGH.includes(jg.JNAME) ? 3 : LIQ_MID.includes(jg.JNAME) ? 2 : 1) : 0,
+    elev: R.elev.ok ? R.elev.v.elev : null,
+  };
+}
+
+const FAM_IDS = ["adult","elder","child","infant","dog","cat","other","otherKind","house","preg","care","med","allergy","car"];
+function readFam(){
+  const g = id => $("#f_" + id);
+  const n = (id, max = 20) => Math.max(0, Math.min(max, parseInt(g(id).value) || 0));
+  const other = n("other", 50);
+  $("#otherKindWrap").classList.toggle("hidden", !other);
+  return {adult:n("adult"), elder:n("elder"), child:n("child"), infant:n("infant"), dog:n("dog"), cat:n("cat"),
+    other, otherKind:g("otherKind").value.trim(),
+    house:g("house").value, preg:g("preg").checked, care:g("care").checked, med:g("med").checked, allergy:g("allergy").checked, car:g("car").checked};
+}
+function saveFam(){ try{ localStorage.setItem("fam", JSON.stringify(readFam())); }catch{} }
+function loadFam(){
+  try{
+    const f = JSON.parse(localStorage.getItem("fam") || "null"); if (!f) return;
+    for (const id of FAM_IDS){ const el = $("#f_" + id); if (!el || f[id] === undefined) continue;
+      if (el.type === "checkbox") el.checked = !!f[id]; else el.value = f[id]; }
+  }catch{}
+}
+let checks = {};
+try{ checks = JSON.parse(localStorage.getItem("prepChecks") || "{}"); }catch{ checks = {}; }
+const saveChecks = () => { try{ localStorage.setItem("prepChecks", JSON.stringify(checks)); }catch{} };
+
+function nearestShelter(shel, idx){ return shel.find(s => s.p["disaster" + idx]); }
+const fmtD = d => d < 1000 ? Math.round(d) + "m" : (d / 1000).toFixed(1) + "km";
+const shelterTxt = s => !s ? "自治体マップで確認" : `${s.name}（${fmtD(s.d)}）` + (s.d > 1500 ? "※より近い場所がないか自治体マップで確認" : "");
+
+function buildPrep(H, F, shel){
+  const P0 = F.adult + F.elder + F.child + F.infant;          // 入力された人数
+  const P = Math.max(P0, 1);                                  // 未入力（0人）のときは1人分で計算
+  const pets = F.dog + F.cat + F.other;
+  const high = F.house === "high";
+  // 備蓄日数: 長期浸水・地震リスク高・高層住宅は1週間、それ以外は最低3日
+  const longReasons = [];
+  if (H.dur >= 3) longReasons.push("浸水が長期化する想定");
+  if (H.quake >= 3) longReasons.push("大地震の確率が高い");
+  if (high) longReasons.push("高層階はエレベーター停止で在宅避難が長引く");
+  if (H.liq >= 3) longReasons.push("液状化で上下水道の復旧が遅れやすい");
+  const D = longReasons.length ? 7 : 3;
+  const dayWhy = longReasons.length ? `${D}日分：${longReasons.join("・")}` : "最低3日分（可能なら1週間分）";
+
+  const G = {};   // group -> items
+  const it = (group, id, name, qty, why, must = false, tags = []) => (G[group] ||= []).push({id, name, qty, why, must, tags});
+  const T = {quake:"地震", flood:"洪水", tide:"高潮", tsunami:"津波", sed:"土砂", liq:"液状化", fire:"火災", elder:"高齢者", infant:"乳幼児", child:"子ども", preg:"妊婦", care:"要配慮者", pet:"ペット", high:"高層階", car:"車"};
+
+  /* --- 1. 避難計画（行動） --- */
+  const g1 = "① 避難計画・家族で決めておくこと";
+  const waterHaz = Math.max(H.flood, H.tide);
+  if (H.tsunami){
+    const s = nearestShelter(shel, 5);
+    it(g1, "ev_tsunami", "津波避難先（高台・津波避難ビル）と徒歩ルートを決め、家族で実際に歩く", shelterTxt(s), "揺れたら警報を待たずに即避難。車での避難は渋滞の危険", true, [T.tsunami]);
+  }
+  if (H.collapse) it(g1, "ev_collapse", "大雨のときに家を出て向かう先（区域の外にある親戚・知人の家や避難所）を決める", "", "家が流されるおそれのある区域のため、2階に上がるだけでは身を守れない", true, [T.flood]);
+  if (waterHaz >= 1){
+    const s = nearestShelter(shel, waterHaz === H.tide && H.tide > H.flood ? 3 : 1);
+    const vertical = waterHaz <= 2 && !H.collapse && H.dur < 3 && (F.house !== "detached" || waterHaz <= 1);
+    const name = H.collapse ? "大雨・台風のときに家を出て向かう避難先と、そこまでの道（水につかりにくい道）を決める"
+      : high ? "浸水したとき、自宅（上の階）にとどまるか、早めに家を出て避難するかを家族で決めておく"
+      : vertical ? "浸水したとき、上の階へ逃げられるか確認し、早めに家を出る場合の避難先も決めておく"
+      : "大雨・台風のときに家を出て向かう避難先と、そこまでの道（水につかりにくい道）を決める";
+    const extra = high && !H.collapse ? (H.dur >= 3 ? "上階は安全でも、周囲が長期間水没し孤立する想定。" : "") : "";
+    it(g1, "ev_flood", name, shelterTxt(s),
+       `想定される水の深さ：${["", "ひざくらいまで（0.5m未満）", "1階が水につかる（0.5〜3m）", "2階まで水が来る（3〜5m）", "屋根まで水につかる（5m以上）"][waterHaz]}。${extra}「いつ・誰が・何をするか」を書き出した家族の避難計画（マイ・タイムライン）を作ると安心`, waterHaz >= 3,
+       [H.flood && T.flood, H.tide && T.tide].filter(Boolean));
+  }
+  if (H.sed){
+    const s = nearestShelter(shel, 2);
+    it(g1, "ev_sed", "大雨時の避難先（土砂災害警戒区域の外）を決める", shelterTxt(s), "避難が間に合わない時は崖から離れた2階の部屋へ", true, [T.sed]);
+    it(g1, "ev_sed_bed", "就寝場所を崖・斜面から離れた2階の部屋にする", "", "夜間の土砂災害に備える", false, [T.sed]);
+  }
+  {
+    const s = nearestShelter(shel, 4);
+    it(g1, "ev_quake", "地震時の避難場所・家族の集合場所を決める", shelterTxt(s), "災害用伝言ダイヤル171・web171の使い方を家族で練習", true, [T.quake]);
+  }
+  if (F.elder || F.care || F.infant || F.preg)
+    it(g1, "ev_lv3", "市区町村から「警戒レベル3（高齢者等避難）」が出たら避難を始める、と決めておく", "", "避難に時間がかかる家族がいるため、全員避難の合図（レベル4）を待たずに動く", true, [F.elder ? T.elder : F.infant ? T.infant : F.preg ? T.preg : T.care]);
+  if (F.care) it(g1, "ev_care", "市区町村の窓口に、災害時に手助けが必要な人の名簿（避難行動要支援者名簿）への登録と、その人専用の避難計画づくりを相談する", "", "介護や配慮が受けられる避難所（福祉避難所）の場所も確認", true, [T.care]);
+  if (F.child) it(g1, "ev_school", "学校・保育園の災害時引き渡しルールを確認する", "", "迎えに行けない場合の代理人も決めておく", false, [T.child]);
+  if (pets) it(g1, "ev_pet", "ペット同行避難が可能な避難所を確認する", "", "避難所では原則ケージ飼育。在宅避難の準備も", false, [T.pet]);
+  if (F.car && waterHaz >= 1) it(g1, "ev_car", "車の避難先（高台の駐車場など）を決める", "", "浸水時の車移動は危険。早めに移動させる", false, [T.car, T.flood]);
+
+  /* --- 2. 住まいの対策 --- */
+  const g2 = "② 住まいの対策";
+  it(g2, "h_furn", "家具・家電の転倒防止（L字金具・突っ張り棒・耐震マット）", "", H.quake >= 3 ? `30年以内に震度6弱以上の確率 ${pctText(H.quakeP)}` : "地震はどこでも起こりうる", H.quake >= 3, [T.quake]);
+  it(g2, "h_glass", "ガラス飛散防止フィルム、寝室に靴・スリッパ", "", "割れたガラスでのけがを防ぐ", false, [T.quake]);
+  if (F.house === "detached") it(g2, "h_taishin", "家が地震に耐えられるか専門家に調べてもらう（耐震診断。1981年5月以前に建てた家は特に）", "", H.amp >= 1.6 ? `この土地は揺れが約${H.amp.toFixed(1)}倍に強まりやすい地盤` : "古い基準で建てた家は倒れやすい。多くの自治体で費用の補助あり", H.amp >= 2, [T.quake]);
+  it(g2, "h_alarm", "住宅用火災警報器の設置・動作確認（10年で交換）", "", "消防法で全住宅に設置義務（消防庁）", true, [T.fire]);
+  it(g2, "h_breaker", "感震ブレーカー（大きな揺れを感じると自動で電気を止める装置）の設置", "", "停電が復旧したときに倒れた電気製品から火が出る「通電火災」を防ぐ（消防庁・内閣府推奨）", H.quake >= 3, [T.fire, T.quake]);
+  it(g2, "h_ext", "住宅用消火器", "1本以上", "初期消火用。使い方を確認", false, [T.fire]);
+  if (waterHaz >= 1){
+    it(g2, "h_sandbag", "水のう・止水板（ごみ袋に水を入れたもので代用可）", "", "浅い浸水や下水の逆流を防ぐ", false, [T.flood]);
+    it(g2, "h_upstairs", "貴重品・重要書類・家電を2階以上に置ける場所を確保", "", "浸水被害を最小化", false, [T.flood]);
+    it(g2, "h_insure", "火災保険の水災補償の有無を確認", "", "水害は水災補償がないと対象外", false, [T.flood]);
+  }
+  if (H.quake >= 3 || H.liq >= 3) it(g2, "h_eqins", "地震保険の加入を確認", "", "地震・液状化による損害は火災保険では補償されない", false, [T.quake]);
+  if (H.liq >= 3) it(g2, "h_liq", "液状化ハザードマップ・地盤情報の確認", "", "液状化で建物の傾き・上下水道の長期断水が起こりうる", false, [T.liq]);
+
+  /* --- 3. 家庭備蓄 --- */
+  const g3 = "③ 家庭備蓄（在宅避難用）";
+  it(g3, "s_water", "飲料水", `${3 * P * D}L`, `1人1日3L × ${P}人 × ${dayWhy}`, true);
+  it(g3, "s_food", "主食・おかず（レトルト・缶詰・乾麺など。ふだん食べながら買い足すと無駄にならない）", `${3 * P * D}食`, `1日3食 × ${P}人 × ${D}日`, true);
+  it(g3, "s_toilet", "簡易トイレ（凝固剤＋袋）", `${5 * P * D}回分`, `1人1日5回 × ${P}人 × ${D}日。断水・下水損傷でトイレは使えなくなる`, true, H.liq >= 3 ? [T.liq] : []);
+  it(g3, "s_gas", "カセットコンロ・ボンベ", `ボンベ${Math.ceil(P * D * 6 / 7)}本`, "1人1週間約6本が目安", false);
+  it(g3, "s_light", "懐中電灯・ヘッドライト（電池含む）", `${Math.max(P, 1)}個`, "1人1つ。停電時の夜間移動用", true);
+  it(g3, "s_batt", "モバイルバッテリー・乾電池", "", "スマホは情報・連絡の命綱", true);
+  it(g3, "s_radio", "携帯ラジオ", "1台", "停電・通信障害時の情報源", false);
+  it(g3, "s_tank", "給水用ポリタンク・キャリー", high ? "20L×2" : "10L×1以上", high ? "高層階はエレベーター停止で水運びが困難" : "給水車からの受け取り用", high, high ? [T.high] : []);
+  it(g3, "s_misc", "ラップ・ウェットティッシュ・ごみ袋・ポリ袋", "", "断水時の食器・衛生に", false);
+  if (high || H.dur >= 3) it(g3, "s_power", "ポータブル電源 or 車からの給電手段", "", high ? "高層住宅は停電で給水ポンプも止まる" : "長期浸水で停電が続く可能性", false, [high ? T.high : T.flood]);
+
+  /* --- 4. 非常用持ち出し袋 --- */
+  const g4 = "④ 非常用持ち出し袋";
+  const bagN = F.adult + F.elder + F.child;
+  it(g4, "b_bag", "持ち出し袋（リュック）", `${Math.max(bagN, 1)}個`, "子どもも自分で背負える分を用意", true);
+  it(g4, "b_water", "水・食料（すぐ食べられるもの）", `${P * 3}L / ${P * 3}食`, "1日分", true);
+  it(g4, "b_doc", "現金（小銭含む）・身分証・保険証のコピー", "", "停電時はキャッシュレスが使えない", true);
+  it(g4, "b_first", "救急セット・マスク・軍手・笛・雨具", "", "", false);
+  if (waterHaz >= 3 || H.tsunami) it(g4, "b_shoe", "動きやすい靴（長靴は浸水時に不向き）・ライフジャケット", "", "浸水した道を歩く場合は紐靴＋杖で足元確認", false, [T.flood]);
+
+  /* --- 5. 家族ごと --- */
+  const g5 = "⑤ 家族それぞれに必要なもの";
+  if (F.elder){
+    it(g5, "e_glass", "予備の眼鏡・補聴器と電池・入れ歯と洗浄剤", "", "避難所で入手困難", true, [T.elder]);
+    it(g5, "e_food", "やわらかい食品（おかゆ・介護食）", `${3 * F.elder * D}食`, `${F.elder}人 × ${D}日`, false, [T.elder]);
+  }
+  if (F.med || F.elder) it(g5, "m_med", "常備薬（1週間分以上）・お薬手帳のコピー", "", "処方薬は災害時に入手困難", true, [F.elder ? T.elder : T.care]);
+  if (F.care){
+    it(g5, "c_diaper", "大人用紙おむつ・尿とりパッド", `${8 * D}枚/人`, `1日8枚 × ${D}日`, true, [T.care]);
+    it(g5, "c_power", "医療機器用の予備バッテリー・非常用電源", "", "在宅酸素・吸引器などを使う場合", true, [T.care]);
+    it(g5, "c_card", "ヘルプカード（障がい・必要な配慮を書いたもの）", "", "周囲に支援を求めやすくする", false, [T.care]);
+  }
+  if (F.infant){
+    it(g5, "i_milk", "粉ミルク or 液体ミルク・使い捨て哺乳瓶", `${7 * F.infant * D}回分`, `1日7回 × ${F.infant}人 × ${D}日。液体ミルクは水・加熱不要`, true, [T.infant]);
+    it(g5, "i_diaper", "紙おむつ・おしりふき", `${10 * F.infant * D}枚`, `1日10枚 × ${F.infant}人 × ${D}日`, true, [T.infant]);
+    it(g5, "i_baby", "離乳食・抱っこひも・母子手帳のコピー", "", "避難時はベビーカーより抱っこひも", false, [T.infant]);
+  }
+  if (F.child){
+    it(g5, "k_card", "子ども用の連絡カード（家族の連絡先・集合場所・血液型）", `${F.child}枚`, "ランドセル・通学かばんに入れておく", true, [T.child]);
+    it(g5, "k_play", "子ども用の着替え・お菓子・小さなおもちゃ・本", "", "避難生活のストレス軽減", false, [T.child]);
+  }
+  if (F.preg){
+    it(g5, "p_doc", "母子手帳・かかりつけ産院の連絡先", "", "避難先でも受診できるように", true, [T.preg]);
+    it(g5, "p_goods", "生理用ナプキン（産褥用）・清浄綿・着替え", "", "急な出産・破水に備える", false, [T.preg]);
+  }
+  if (F.allergy) it(g5, "a_food", "アレルギー対応食品", `${3 * P * D}食中の必要数`, "避難所の配給食は対応していないことが多い。アレルギー表示ビブス等も", true, ["アレルギー"]);
+  if (F.dog){
+    it(g5, "dog_food", "ドッグフード・水", `${F.dog}頭 × 5〜7日分`, "環境省は5日分以上（できれば7日分）を推奨。食べ慣れたものを", true, ["犬"]);
+    it(g5, "dog_go", "キャリーまたはケージ・リード（予備も）・首輪", `${F.dog}頭分`, "避難所では基本的にケージに入れて過ごす", true, ["犬"]);
+    it(g5, "dog_toilet", "ペットシーツ・うんち袋・消臭スプレー", "", "避難所ではトイレの場所が限られる", false, ["犬"]);
+    it(g5, "dog_id", "迷子札・マイクロチップ登録・狂犬病予防注射とワクチンの記録", "", "はぐれた時の身元確認。避難所で接種記録を求められることがある", true, ["犬"]);
+    it(g5, "dog_train", "ふだんからケージに慣らす・むやみに吠えないしつけ", "", "避難所での共同生活のストレスとトラブルを減らす", false, ["犬"]);
+  }
+  if (F.cat){
+    it(g5, "cat_food", "キャットフード・水", `${F.cat}匹 × 5〜7日分`, "環境省は5日分以上（できれば7日分）を推奨。食べ慣れたものを", true, ["猫"]);
+    it(g5, "cat_go", "キャリーバッグ・洗濯ネット", `${F.cat}匹分`, "猫は驚くと逃げやすい。洗濯ネットに入れてからキャリーに入れると安全", true, ["猫"]);
+    it(g5, "cat_toilet", "猫砂・小さめのトイレ容器", "", "使い慣れた猫砂を少し入れておくと落ち着きやすい", false, ["猫"]);
+    it(g5, "cat_id", "迷子札・マイクロチップ登録・ワクチンの記録", "", "はぐれた時の身元確認", true, ["猫"]);
+    it(g5, "cat_hide", "ふだんからキャリーに慣らしておく", "", "災害時に隠れてしまい、連れ出せないことが多い", false, ["猫"]);
+  }
+  if (F.other){
+    const kind = F.otherKind || "その他の動物";
+    const k = F.otherKind;
+    const tag = [k ? k.slice(0, 12) : "その他の動物"];
+    it(g5, "oth_food", `${kind}のえさ・水`, `${F.other}匹 × 5〜7日分`, "特殊なえさは災害時にまず手に入らない", true, tag);
+    it(g5, "oth_go", `${kind}を運べるケース・ケージ`, `${F.other}匹分`, "持ち運べる小さめのものを用意", true, tag);
+    if (/鳥|インコ|オウム|文鳥|カナリア|ニワトリ/.test(k))
+      it(g5, "oth_bird", "鳥かごを覆う布・保温用カイロ", "", "鳥は寒さと驚きに弱い。布で覆うと落ち着く", false, tag);
+    if (/うさぎ|ウサギ|ハムスター|モルモット|フェレット|チンチラ|リス|ハリネズミ|デグー/.test(k))
+      it(g5, "oth_small", "牧草・床材・保冷剤とカイロ", "", "小動物は暑さ寒さに弱く、停電でエアコンが止まると命に関わる", false, tag);
+    if (/爬虫|カメ|亀|トカゲ|ヤモリ|ヘビ|蛇|イグアナ|カエル|両生/.test(k))
+      it(g5, "oth_rept", "保温用カイロ・断熱できるケース（発泡スチロール箱など）", "", "体温調節ができないため、停電時の保温が欠かせない。避難所では受け入れてもらえないことが多い", true, tag);
+    if (/魚|金魚|メダカ|熱帯魚|エビ|水槽/.test(k))
+      it(g5, "oth_fish", "電池式のエアーポンプ・カルキ抜き", "", "停電で酸素が止まると短時間で弱る。水槽は転倒・破損しないよう固定も", false, tag);
+    it(g5, "oth_shelter", `${kind}を受け入れてくれる避難先（知人宅・動物病院・ペットホテルなど）を探しておく`, "", "犬・猫以外は避難所で受け入れてもらえないことが多い", true, tag);
+  }
+  if (F.car){
+    it(g5, "car_fuel", "ガソリンを常に半分以上に保つ", "", "災害時は給油が困難", false, [T.car]);
+    it(g5, "car_dvt", "車中泊用の寝具・弾性ストッキング", "", "狭い車内で長時間同じ姿勢でいると血の塊ができる病気（エコノミークラス症候群）の予防", false, [T.car]);
+  }
+  return {G, D, dayWhy, P, P0};
+}
+
+function renderPrep(){
+  if (!STATE) return;
+  const F = readFam();
+  const {G, D, dayWhy, P, P0} = buildPrep(STATE.H, F, STATE.shel);
+  const famTxt = [["大人",F.adult],["高齢者",F.elder],["子ども",F.child],["乳幼児",F.infant],["犬",F.dog],["猫",F.cat],[F.otherKind || "その他の動物",F.other]].filter(x => x[1]).map(x => x[0] + x[1]).join("・");
+  $("#prepIntro").innerHTML = `${esc(STATE.title)} ／ ${P0 ? `${famTxt}（計${P0}人）` : `${famTxt ? famTxt + "／" : ""}<b class="warn">人数が未入力のため、1人分で計算しています。上の「家族構成・住まい」に人数を入れてください。</b>`} ／ 備蓄目標 <b>${D}日分</b>（${esc(dayWhy)}）`;
+  let total = 0, done = 0;
+  $("#prep").innerHTML = Object.entries(G).map(([g, items]) => {
+    items.sort((a, b) => b.must - a.must);
+    return `<div class="pgroup"><h3>${g}</h3>` + items.map(i => {
+      total++; if (checks[i.id]) done++;
+      return `<label class="pitem${checks[i.id] ? " done" : ""}"><input type="checkbox" data-id="${i.id}"${checks[i.id] ? " checked" : ""}>
+        <span class="name"><span class="pri ${i.must ? "must" : "rec"}">${i.must ? "必須" : "推奨"}</span>${esc(i.name)}</span>
+        <span class="qty">${esc(i.qty)}</span>
+        <span class="why">${i.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")} ${esc(i.why)}</span>${checks[i.id] ? "" : buyLinks(i.id, F)}</label>`;
+    }).join("") + `</div>`;
+  }).join("");
+  $("#prepProg").textContent = `準備済み ${done} / ${total}`;
+  $("#prNote").classList.toggle("hidden", !CFG.affiliate?.enabled);
+}
+
+/* ---------- 購入リンク（アフィリエイト） ----------
+   商品を個別に選ばず「検索結果ページ」へのリンクにしている（品切れ・価格変動の管理が不要）。
+   アフィリエイトIDは config.js で設定。空のときは通常のリンクになる。 */
+const BUY = {
+  s_water:"保存水 2L 5年保存", s_food:"非常食 セット 長期保存", s_toilet:"簡易トイレ 凝固剤 防災",
+  s_gas:"カセットボンベ", s_light:"LED ヘッドライト 防災", s_batt:"モバイルバッテリー 大容量",
+  s_radio:"防災ラジオ 手回し", s_tank:"折りたたみ ウォータータンク", s_misc:"ポリ袋 食品用 防災",
+  s_power:"ポータブル電源", b_bag:"防災リュック", b_first:"救急セット 防災", b_shoe:"ライフジャケット 大人",
+  h_furn:"家具 転倒防止 L字金具", h_glass:"ガラス飛散防止フィルム", h_alarm:"住宅用火災警報器",
+  h_breaker:"感震ブレーカー", h_ext:"住宅用消火器", h_sandbag:"水のう 止水",
+  e_food:"介護食 やわらか 保存", c_diaper:"大人用紙おむつ", c_power:"ポータブル電源 医療機器",
+  i_milk:"液体ミルク", i_diaper:"紙おむつ", i_baby:"抱っこ紐", p_goods:"産褥ナプキン",
+  a_food:"アレルギー対応 非常食", car_dvt:"弾性ストッキング",
+  dog_food:"ドッグフード", dog_go:"犬 キャリー ケージ", dog_toilet:"ペットシーツ",
+  cat_food:"キャットフード", cat_go:"猫 キャリーバッグ", cat_toilet:"猫砂",
+  oth_food:F => `${F.otherKind || "ペット"} えさ`, oth_go:F => `${F.otherKind || "小動物"} キャリー`,
+  oth_bird:"鳥 保温", oth_small:"小動物 保冷 保温", oth_rept:"爬虫類 保温", oth_fish:"エアーポンプ 電池式",
+};
+function buyLinks(id, F){
+  const A = CFG.affiliate || {};
+  if (!A.enabled || !BUY[id]) return "";
+  const q = typeof BUY[id] === "function" ? BUY[id](F) : BUY[id];
+  const e = encodeURIComponent(q);
+  const amazon = `https://www.amazon.co.jp/s?k=${e}` + (A.amazonTag ? `&tag=${encodeURIComponent(A.amazonTag)}` : "");
+  const rakutenSearch = `https://search.rakuten.co.jp/search/mall/${e}/`;
+  const rakuten = A.rakutenAffiliateId
+    ? `https://hb.afl.rakuten.co.jp/hgc/${encodeURIComponent(A.rakutenAffiliateId)}/?pc=${encodeURIComponent(rakutenSearch)}&m=${encodeURIComponent(rakutenSearch)}`
+    : rakutenSearch;
+  // 別タブで開く（このページのレポートはそのまま残る）
+  const a = (href, label) => `<a href="${href}" target="_blank" rel="sponsored noopener" title="${label}を新しいタブで開く">${label} ↗</a>`;
+  return `<span class="buy"><span class="prtag">PR</span>🛒 購入候補を見る（新しいタブで開きます）：${a(amazon, "Amazon")}${a(rakuten, "楽天市場")}</span>`;
+}
+$("#prep").addEventListener("change", e => {
+  const id = e.target.dataset?.id; if (!id) return;
+  if (e.target.checked) checks[id] = 1; else delete checks[id];
+  saveChecks(); renderPrep();
+});
+loadFam(); readFam();
+document.title = CFG.siteName; $("header h1").textContent = CFG.siteName;
+$("#copy").textContent = `© ${new Date().getFullYear()} ${CFG.siteName}`;
+
+// 前回のレポートを復元（購入ページから戻ったとき・タブを開き直したときに結果が消えないように）
+try{
+  const last = JSON.parse(localStorage.getItem("lastPt") || "null");
+  if (last && isFinite(last.lat) && isFinite(last.lon)){
+    $("#q").value = last.q || last.title || "";
+    run({lat:+last.lat, lon:+last.lon, title:String(last.title || "")});
+  }
+}catch{}
+$("#famBox").addEventListener("input", () => { saveFam(); renderPrep(); });
+// 家族構成だけを初期状態（HTMLに書いた初期値：大人2人・戸建て・ほかは0/未チェック）に戻す
+$("#famReset").addEventListener("click", () => {
+  for (const id of FAM_IDS){
+    const el = $("#f_" + id); if (!el) continue;
+    if (el.type === "checkbox") el.checked = el.defaultChecked;
+    else if (el.tagName === "SELECT") el.selectedIndex = [...el.options].findIndex(o => o.defaultSelected) >= 0 ? [...el.options].findIndex(o => o.defaultSelected) : 0;
+    else el.value = el.defaultValue;
+  }
+  saveFam(); readFam(); renderPrep();
+});
+$("#famBox").addEventListener("change", () => { saveFam(); renderPrep(); });
+</script>
+<script src="report.js"></script>
+</body>
+</html>
