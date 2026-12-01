@@ -19,7 +19,7 @@ window.APP_CONFIG = {
   // アフィリエイト（購入リンク）
   affiliate: {
     enabled: true,          // false にすると購入リンクを一切表示しない
-    amazonTag: "",          // AmazonアソシエイトのトラッキングID（例: "yourid-22"）。空なら通常のリンク
+    amazonTag: "bousaikarte-22",          // AmazonアソシエイトのトラッキングID（例: "yourid-22"）。空なら通常のリンク
     rakutenAffiliateId: "", // 楽天アフィリエイトID（例: "1a2b3c4d.5e6f7a8b.1a2b3c4d.5e6f7a8b"）。空なら通常のリンク
   },
 };
