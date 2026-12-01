@@ -134,7 +134,12 @@ body.is-sp #btnPdfSp{order:3}
 /* ---- レポート本体（画面には出さず、画像化するときだけ使う） ---- */
 .rpt-stage{position:absolute;left:-30000px;top:0;z-index:-1}
 .rpt-root{--bg:#f3f5f8;--card:#fff;--ink:#1d2330;--sub:#5b6474;--line:#dde2ea;--accent:#1f5fbf;
-  background:#fff;color:#1d2330;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6}
+  background:#fff;color:#1d2330;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;line-height:1.6;
+  /* Mac（ヒラギノ）のChrome/Edgeは「、「」のような約物の連続を自動で半角に詰める（text-spacing-trim）。
+     PDF化の部品（html2canvas）は詰めた位置に全角の文字を描くため、カッコが隣の文字に重なる。
+     レポートでは詰めや字間調整を止め、画面のレイアウトと描画を一致させる */
+  text-spacing-trim:space-all;font-kerning:none;font-feature-settings:normal;font-variant-east-asian:normal;letter-spacing:normal}
+.rpt-root *{text-spacing-trim:space-all;font-kerning:none;font-feature-settings:normal}
 .rpt-pc{width:794px;padding:34px 40px 30px;font-size:12.5px}
 .rpt-sp{width:420px;padding:18px 16px 20px;font-size:15px}
 .rpt-head{background:linear-gradient(135deg,#0b2545,#13315c 45%,#134e5e);color:#fff;border-radius:10px;padding:14px 16px;border-bottom:6px solid #ffc82c}
@@ -302,7 +307,7 @@ details.more summary{cursor:pointer}
         <h1>我が家の防災カルテ</h1>
       </div>
     </div>
-    <p class="lead">住所を入れると、その場所で起こりうる災害（大雨・津波・土砂崩れ・地震など）と、家族に合わせた備えをわかりやすくまとめます。地図をクリックしてもOK。</p>
+    <p class="lead">住所を入れると、その場所で起こりうる災害（大雨・津波・土砂崩れ・地震など）と、家族に合わせた備えをわかりやすくまとめます。</p>
     <ul class="feat">
       <li><span class="ck">✓</span>この場所の災害リスク</li>
       <li><span class="ck">✓</span>歩いて行ける避難場所</li>
