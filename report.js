@@ -207,7 +207,7 @@ async function buildPcReport(){
   const rows = STATE.rows || [];
   const chips = new Map(); (STATE.top || []).forEach(r => { if (!chips.has(r.short)) chips.set(r.short, r.lv); });
   return `<div class="rpt-root rpt-pc">
-    ${rptHeader("住所と家族構成から考える、わが家の災害対策", true)}
+    ${rptHeader("住所と家族構成から、あなたの家にぴったりの備えを", true)}
     <h2 class="rb rbh">ひとことで言うと</h2>
     <div class="rpt-box rb"><p class="rpt-headline">${rptHeadline()}</p>
       <div>${[...chips].map(([n, lv]) => `<span class="chip"><span class="dot" style="background:var(--lv${lv})"></span>${esc(n)}：${LV_NAME[lv]}</span>`).join(" ")}</div></div>

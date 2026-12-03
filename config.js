@@ -3,11 +3,11 @@
 // ============================================================
 window.APP_CONFIG = {
   // サイト名（「地理院地図」「地理院タイル」など他者の登録商標は使わないこと）
-  siteName: "我が家の防災カルテ",
+  siteName: "ぴったり防災カルテ",
 
   // 運営者情報（about.html の各ページに表示されます）
   operator: {
-    name: "我が家の防災カルテ",
+    name: "ぴったり防災カルテ",
     // お問い合わせ先：GoogleフォームのURL（https://〜）を入れると「お問い合わせフォーム」のリンクで表示。
     // メールアドレスを入れた場合はそのまま文字で表示される
     contact: "https://docs.google.com/forms/d/e/1FAIpQLSdBbhjtG0vsN2ky7pj_ojjBf6g0kr0nJC1RJyZCmt9u_Mzdpw/viewform",
@@ -19,7 +19,7 @@ window.APP_CONFIG = {
   // アフィリエイト（購入リンク）
   affiliate: {
     enabled: true,          // false にすると購入リンクを一切表示しない
-    amazonTag: "bousaikarte-22",          // AmazonアソシエイトのトラッキングID（例: "yourid-22"）。空なら通常のリンク
+    amazonTag: "",          // AmazonアソシエイトのトラッキングID（例: "yourid-22"）。空なら通常のリンク
     rakutenAffiliateId: "", // 楽天アフィリエイトID（例: "1a2b3c4d.5e6f7a8b.1a2b3c4d.5e6f7a8b"）。空なら通常のリンク
   },
 };

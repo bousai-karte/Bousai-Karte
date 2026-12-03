@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>我が家の防災カルテ</title>
+<title>ぴったり防災カルテ</title>
+<meta name="description" content="住所と家族構成を入れるだけで、浸水の深さや地震の確率、近くの避難場所、家族に必要な備えの量まで。あなたの家にぴったり合わせた防災カルテを無料で作れます。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>
@@ -303,8 +304,8 @@ details.more summary{cursor:pointer}
         <path d="M29 44 V37 H35 V44" fill="#ffd54a" stroke="#ffd54a" stroke-width="1"/>
       </svg>
       <div>
-        <p class="eyebrow">住所と家族構成から考える、わが家の災害対策</p>
-        <h1>我が家の防災カルテ</h1>
+        <p class="eyebrow">住所と家族構成から、あなたの家にぴったりの備えを</p>
+        <h1>ぴったり防災カルテ</h1>
       </div>
     </div>
     <p class="lead">住所を入れると、その場所で起こりうる災害（大雨・津波・土砂崩れ・地震など）と、家族に合わせた備えをわかりやすくまとめます。</p>
@@ -472,7 +473,7 @@ details.more summary{cursor:pointer}
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
-const CFG = Object.assign({siteName:"我が家の防災カルテ", affiliate:{enabled:false}}, window.APP_CONFIG || {});
+const CFG = Object.assign({siteName:"ぴったり防災カルテ", affiliate:{enabled:false}}, window.APP_CONFIG || {});
 const DISA = "https://disaportaldata.gsi.go.jp/raster/";
 
 /* ---------- タイル座標・画素読み取り ---------- */
